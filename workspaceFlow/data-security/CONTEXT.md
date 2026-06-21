@@ -17,7 +17,10 @@ Supabase data layer, Row Level Security, auth, and the attendance-hash receipt s
 - `scripts/apply-rls-policies.js` — `npm run apply-rls`; connects with `SUPABASE_SERVICE_KEY` and installs policies.
 - `supabase/functions/generate-hash/index.ts` — edge function for server-side hashing.
 - `src/integrations/supabase/client.ts` — browser client (holds the **anon/publishable** key; safe to be public). `types.ts` is generated DB types.
-- `src/lib/hash-utils.ts` — SHA-256 attendance receipt hash (Web Crypto, with a weak fallback). Used by `/verify`.
+- `src/lib/hash-utils.ts` — SHA-256 attendance receipt hash (Web Crypto, with a weak fallback). `isValidHashFormat` gates receipt input on the creator's verify panel.
+
+## Receipt verification model (creator-only)
+Verification is **creator-only** and never public. It lives on `ResultsPage` (`/results/:sheetId`), which already requires auth, enforces `creator_id === auth.uid()`, and loads all of the sheet's `musterentries` (incl. `attendance_hash`) via RLS Policy 5. A scanned/entered receipt is matched **locally** against that already-loaded `records` array — **no new query, no RLS change, no data exposure**. The old public `/verify` page (anon SELECT by hash, blocked by RLS anyway) was **retired** as a privacy/exploit risk. A match proves the receipt belongs to an attendee of *this* creator's sheet.
 
 ## RLS policy intent (`musterentries` / `mustersheets`)
 1. Public can SELECT active, non-expired sheets (attendance page). 2. Owners manage their own sheets (`creator_id = auth.uid()`). 3. Anon INSERT entries only if the sheet exists. 4. Anon UPDATE entries (to write the hash). 5. Owners SELECT all entries for their sheets. 6. Authed attendees SELECT only their own entry.

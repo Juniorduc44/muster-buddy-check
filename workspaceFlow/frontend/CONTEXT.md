@@ -12,9 +12,10 @@ The React web interface. This is where the UI, pages, routing, and styling live.
   - `ResultsPage.tsx` (`/results/:sheetId`) — organizer results view
   - `QRCodePage.tsx` (`/qr/:sheetId`) — generates/downloads the QR code
   - `EditSheetPage.tsx` (`/edit/:sheetId`) — edit a sheet
-  - `VerifyReceiptPage.tsx` (`/verify`) — **public**; verify an attendance hash
+  - `ResultsPage.tsx` also hosts **receipt verification** (creator-only): a "Verify a Receipt" card scans/pastes a receipt and matches it locally against the owner's loaded `records`. There is **no public `/verify` route** — it was retired (privacy/exploit risk).
   - `NotFound.tsx` (`*`)
-- `components/` — app components (`Dashboard`, `Header`, `AuthForm`, `CreateSheetModal`, `MusterSheetCard`, `OnboardingModal`).
+- `components/` — app components (`Dashboard`, `Header`, `AuthForm`, `CreateSheetModal`, `MusterSheetCard`, `OnboardingModal`, `QrScannerModal`).
+- `QrScannerModal.tsx` — shadcn `Dialog` wrapping `@zxing/browser` (live camera via `decodeFromConstraints` `facingMode: environment`, plus photo/upload via `decodeFromImageUrl`). Decodes entirely client-side, hands the raw text back via `onDecode`; stops the camera stream on close/unmount.
 - `components/ui/` — shadcn-ui primitives (Radix). **Generated — don't hand-edit** unless changing the design system; re-add via the shadcn CLI (`components.json`).
 - `contexts/AuthContext.tsx` — Supabase auth state, guest mode.
 - `hooks/`, `lib/utils.ts` (the `cn()` helper), `data/preloaded-sheets.*`.

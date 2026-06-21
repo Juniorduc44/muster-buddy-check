@@ -1,6 +1,8 @@
 # Plan: QR scan verification (creator-only)
 
-_Logged: 2026-06-20 · Status: FINAL, approved direction · Workspaces: frontend + data-security_
+_Logged: 2026-06-20 · Status: **DONE** (implemented 2026-06-21) · Workspaces: frontend + data-security_
+
+> Implemented on `claude`: `@zxing/browser` scanner in `src/components/QrScannerModal.tsx`, wired into `ResultsPage` "Verify a Receipt" card (local match against owner's `records` + manual paste fallback). Public `/verify` route, `VerifyReceiptPage.tsx`, and both Header links removed. No schema/RLS change. `npm run build` passes.
 
 ## Decisions (locked by owner)
 - Scan library: **@zxing/browser** (+ @zxing/library).
