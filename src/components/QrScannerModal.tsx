@@ -17,17 +17,7 @@ interface QrScannerModalProps {
   onDecode: (text: string) => void;
 }
 
-/**
- * DEBUG BUILD of the camera/photo QR reader.
- *
- * Because this is tested on a phone (where the browser console is invisible),
- * every step is mirrored to an on-screen log panel so we can see exactly where
- * camera start-up stalls. Decoding still runs entirely on-device via
- * nimiq/qr-scanner (MIT) — no network, no third party.
- *
- * Once scanning is confirmed working, the on-screen log and verbose
- * instrumentation should be trimmed back to a quiet production version.
- */
+/** Camera/photo QR reader. Decoding stays on-device via qr-scanner. */
 export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -35,19 +25,6 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
   const [scanning, setScanning] = useState(false);
   const [decoding, setDecoding] = useState(false);
   const [cameraEnabled, setCameraEnabled] = useState(false);
-  const [logs, setLogs] = useState<string[]>([]);
-
-  // Append a timestamped line to the on-screen log (and the real console).
-  const log = (msg: string) => {
-    const d = new Date();
-    const ts =
-      `${String(d.getMinutes()).padStart(2, '0')}:` +
-      `${String(d.getSeconds()).padStart(2, '0')}.` +
-      `${String(d.getMilliseconds()).padStart(3, '0')}`;
-    const line = `[${ts}] ${msg}`;
-    console.log('[QrScannerModal]', line);
-    setLogs((prev) => [...prev.slice(-40), line]);
-  };
 
   useEffect(() => {
     if (!open || !cameraEnabled) return;
@@ -56,28 +33,15 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
     let scanner: QrScanner | null = null;
     let startTimeout: ReturnType<typeof setTimeout> | undefined;
 
-    setLogs([]);
-
     const hit = (text: string) => {
       if (cancelled) return;
       cancelled = true;
-      log(`DECODED ✓ "${text.slice(0, 24)}${text.length > 24 ? '…' : ''}"`);
       onDecode(text);
     };
 
     const start = async () => {
       setError(null);
       setScanning(false);
-
-      // Environment snapshot — reveals insecure-origin / unsupported cases fast.
-      try {
-        log(`open. secureContext=${window.isSecureContext} proto=${window.location.protocol}`);
-        log(`mediaDevices=${!!navigator.mediaDevices} getUserMedia=${!!navigator.mediaDevices?.getUserMedia}`);
-        log(`BarcodeDetector in window=${'BarcodeDetector' in window}`);
-        log(`UA=${navigator.userAgent.slice(0, 60)}`);
-      } catch (e) {
-        log(`env snapshot error: ${String(e)}`);
-      }
 
       // The <video> lives inside the Radix Dialog portal — wait for it to mount.
       let video = videoRef.current;
@@ -88,25 +52,22 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
         video = videoRef.current;
         waited++;
       }
-      log(video ? `video ref ready after ${waited} frame(s)` : 'video ref NEVER appeared');
       if (!video) {
-        setError('Could not initialise the camera preview. Use “Upload / take photo” instead.');
+        setError('Could not initialise the camera preview. Use “Upload receipt image” instead.');
         return;
       }
 
       // Watchdog: insecure-origin / never-answered-permission hangs never settle.
       startTimeout = setTimeout(() => {
         if (cancelled) return;
-        log('WATCHDOG: start() did not settle within 12s');
         setError(
           'The camera did not start. This usually means the page is not on HTTPS ' +
             '(a http:// LAN address like 192.168.x.x blocks the camera), or permission ' +
-            'was not granted. You can still use “Upload / take photo”.'
+            'was not granted. You can still use “Upload receipt image”.'
         );
       }, 12000);
 
       try {
-        log('constructing QrScanner…');
         scanner = new QrScanner(video, (result) => hit(result.data), {
           preferredCamera: 'environment',
           highlightScanRegion: true,
@@ -118,10 +79,8 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
           },
         });
 
-        log('calling scanner.start()…');
         await scanner.start();
         clearTimeout(startTimeout);
-        log('scanner.start() resolved ✓');
         if (cancelled) {
           scanner.destroy();
           scanner = null;
@@ -131,15 +90,14 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
       } catch (err) {
         clearTimeout(startTimeout);
         const e = err as { name?: string; message?: string };
-        log(`start() THREW: name=${e?.name} message=${e?.message}`);
         if (cancelled) return;
         setScanning(false);
         setError(
           e?.name === 'NotAllowedError'
-            ? 'Camera permission was blocked. Allow camera access for this site, or use “Upload / take photo”.'
+            ? 'Camera permission was blocked. Allow camera access for this site, or upload a receipt image.'
             : e?.name === 'NotFoundError'
-            ? 'No camera was found on this device. Use “Upload / take photo” instead.'
-            : `Camera unavailable (${e?.name || 'error'}). Use “Upload / take photo” instead.`
+            ? 'No camera was found on this device. Upload a receipt image instead.'
+            : `Camera unavailable (${e?.name || 'error'}). Upload a receipt image instead.`
         );
       }
     };
@@ -168,17 +126,14 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
     if (!file) return;
     setError(null);
     setDecoding(true);
-    log(`upload: ${file.name} (${Math.round(file.size / 1024)} KB, ${file.type})`);
 
     try {
       const result = await QrScanner.scanImage(file, {
         returnDetailedScanResult: true,
         alsoTryWithoutScanRegion: true,
       });
-      log('upload decoded ✓');
       onDecode(result.data);
-    } catch (err) {
-      log(`upload: no QR found (${String((err as Error)?.message || err)})`);
+    } catch {
       setError(
         'No QR code found in that image. Make sure the QR fills most of the frame and is in focus, then try again.'
       );
@@ -257,22 +212,6 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
             </Button>
           )}
 
-          {/* On-screen debug log — visible on the phone where the console isn't. */}
-          {cameraEnabled && <div className="rounded-lg border border-gray-700 bg-black/60 p-2">
-            <div className="mb-1 flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-400">Debug log</span>
-              <button
-                type="button"
-                onClick={() => setLogs([])}
-                className="text-xs text-gray-500 underline"
-              >
-                clear
-              </button>
-            </div>
-            <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all text-[10px] leading-tight text-green-300">
-              {logs.length ? logs.join('\n') : '(waiting…)'}
-            </pre>
-          </div>}
         </div>
       </DialogContent>
     </Dialog>
