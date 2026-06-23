@@ -34,6 +34,7 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
   const [error, setError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [decoding, setDecoding] = useState(false);
+  const [cameraEnabled, setCameraEnabled] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
 
   // Append a timestamped line to the on-screen log (and the real console).
@@ -44,13 +45,12 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
       `${String(d.getSeconds()).padStart(2, '0')}.` +
       `${String(d.getMilliseconds()).padStart(3, '0')}`;
     const line = `[${ts}] ${msg}`;
-    // eslint-disable-next-line no-console
     console.log('[QrScannerModal]', line);
     setLogs((prev) => [...prev.slice(-40), line]);
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !cameraEnabled) return;
 
     let cancelled = false;
     let scanner: QrScanner | null = null;
@@ -106,16 +106,6 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
       }, 12000);
 
       try {
-        log('checking QrScanner.hasCamera()…');
-        const hasCam = await QrScanner.hasCamera();
-        log(`hasCamera = ${hasCam}`);
-        if (!hasCam) {
-          clearTimeout(startTimeout);
-          if (cancelled) return;
-          setError('No camera detected on this device. Use “Upload / take photo” instead.');
-          return;
-        }
-
         log('constructing QrScanner…');
         scanner = new QrScanner(video, (result) => hit(result.data), {
           preferredCamera: 'environment',
@@ -165,7 +155,12 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
       setError(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, cameraEnabled]);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) setCameraEnabled(false);
+    onOpenChange(nextOpen);
+  };
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -193,7 +188,7 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="bg-gray-800 border-gray-700 text-white sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center text-white">
@@ -201,25 +196,27 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
             Scan a receipt QR
           </DialogTitle>
           <DialogDescription className="text-gray-400">
-            Point the camera at an attendee's receipt QR code, or upload a photo of it.
+            Upload an image of the receipt QR, or use this device's camera.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-black">
-            <video
-              ref={videoRef}
-              className="h-full w-full object-cover"
-              muted
-              playsInline
-              autoPlay
-            />
-            {!scanning && !error && (
-              <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
-                Starting camera…
-              </div>
-            )}
-          </div>
+          {cameraEnabled && (
+            <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-black">
+              <video
+                ref={videoRef}
+                className="h-full w-full object-cover"
+                muted
+                playsInline
+                autoPlay
+              />
+              {!scanning && !error && (
+                <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
+                  Starting camera…
+                </div>
+              )}
+            </div>
+          )}
 
           {error && (
             <div className="flex items-start space-x-2 rounded-lg border border-yellow-800 bg-yellow-900/20 p-3 text-sm text-yellow-300">
@@ -243,11 +240,25 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
             className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
           >
             <Upload className="h-4 w-4 mr-2" />
-            {decoding ? 'Reading image…' : 'Upload / take photo'}
+            {decoding ? 'Reading image…' : 'Upload receipt image'}
           </Button>
 
+          {!cameraEnabled && (
+            <Button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setCameraEnabled(true);
+              }}
+              className="w-full bg-green-600 hover:bg-green-700"
+            >
+              <Camera className="h-4 w-4 mr-2" />
+              Use camera
+            </Button>
+          )}
+
           {/* On-screen debug log — visible on the phone where the console isn't. */}
-          <div className="rounded-lg border border-gray-700 bg-black/60 p-2">
+          {cameraEnabled && <div className="rounded-lg border border-gray-700 bg-black/60 p-2">
             <div className="mb-1 flex items-center justify-between">
               <span className="text-xs font-semibold text-gray-400">Debug log</span>
               <button
@@ -261,7 +272,7 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
             <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all text-[10px] leading-tight text-green-300">
               {logs.length ? logs.join('\n') : '(waiting…)'}
             </pre>
-          </div>
+          </div>}
         </div>
       </DialogContent>
     </Dialog>
