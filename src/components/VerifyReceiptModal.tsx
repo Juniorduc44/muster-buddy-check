@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { QrScannerModal } from '@/components/QrScannerModal';
-import { lookupCreatorReceipt, parseReceiptHash, type ReceiptLookup } from '@/lib/verify-receipt';
+import { useAuth } from '@/contexts/AuthContext';
+import {
+  fetchCreatorReceiptIndex,
+  lookupInReceiptIndex,
+  parseReceiptHash,
+  type ReceiptLookup,
+} from '@/lib/verify-receipt';
 import { Camera, CheckCircle, ShieldCheck, XCircle } from 'lucide-react';
 
 interface VerifyReceiptModalProps {
@@ -30,10 +36,32 @@ const formatCheckedIn = (timestamp: string) => {
 };
 
 export const VerifyReceiptModal = ({ open, onOpenChange }: VerifyReceiptModalProps) => {
+  const { user } = useAuth();
   const [scannerOpen, setScannerOpen] = useState(false);
   const [manualHash, setManualHash] = useState('');
   const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [receiptIndex, setReceiptIndex] = useState<Map<string, ReceiptLookup> | null>(null);
+  const [indexLoading, setIndexLoading] = useState(false);
+  const [indexError, setIndexError] = useState<string | null>(null);
+
+  const loadIndex = async () => {
+    if (!user) return;
+    setIndexLoading(true);
+    setIndexError(null);
+    try {
+      setReceiptIndex(await fetchCreatorReceiptIndex(user.id));
+    } catch {
+      setReceiptIndex(null);
+      setIndexError('Could not load your attendance records. Try again.');
+    } finally {
+      setIndexLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (open && user) void loadIndex();
+  }, [open, user?.id]);
 
   const reset = () => {
     setManualHash('');
@@ -47,7 +75,7 @@ export const VerifyReceiptModal = ({ open, onOpenChange }: VerifyReceiptModalPro
     onOpenChange(next);
   };
 
-  const verifyReceipt = async (raw: string, decodedFromQr = false) => {
+  const verifyReceipt = (raw: string, decodedFromQr = false) => {
     const hash = parseReceiptHash(raw);
     if (!hash) {
       setVerifyResult({
@@ -59,34 +87,34 @@ export const VerifyReceiptModal = ({ open, onOpenChange }: VerifyReceiptModalPro
       return;
     }
 
+    if (!receiptIndex) {
+      setVerifyResult({
+        status: 'nomatch',
+        message: indexError ?? 'Still loading your sheets. Wait a moment and try again.',
+      });
+      return;
+    }
+
     setVerifying(true);
     setVerifyResult(null);
 
-    try {
-      const record = await lookupCreatorReceipt(hash);
-      setVerifyResult(
-        record
-          ? { status: 'match', record }
-          : {
-              status: 'nomatch',
-              message:
-                'Receipt decoded successfully, but it does not match any attendance on your sheets.',
-            }
-      );
-    } catch {
-      setVerifyResult({
-        status: 'nomatch',
-        message: 'Could not look up that receipt. Try again in a moment.',
-      });
-    } finally {
-      setVerifying(false);
-    }
+    const record = lookupInReceiptIndex(receiptIndex, hash);
+    setVerifyResult(
+      record
+        ? { status: 'match', record }
+        : {
+            status: 'nomatch',
+            message:
+              'Receipt decoded successfully, but it does not match any attendance on your sheets.',
+          }
+    );
+    setVerifying(false);
   };
 
   const handleDecode = (text: string) => {
     setScannerOpen(false);
     setManualHash(text.trim());
-    void verifyReceipt(text, true);
+    verifyReceipt(text, true);
   };
 
   return (
@@ -104,10 +132,23 @@ export const VerifyReceiptModal = ({ open, onOpenChange }: VerifyReceiptModalPro
             </DialogDescription>
           </DialogHeader>
 
+          {indexLoading && (
+            <p className="text-sm text-gray-400">Loading your attendance records…</p>
+          )}
+          {indexError && (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-yellow-800 bg-yellow-900/20 p-3 text-sm text-yellow-300">
+              <span>{indexError}</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => void loadIndex()}>
+                Retry
+              </Button>
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row gap-2">
             <Button
               type="button"
               onClick={() => setScannerOpen(true)}
+              disabled={indexLoading || !!indexError}
               className="bg-green-600 hover:bg-green-700 shrink-0"
             >
               <Camera className="h-4 w-4 mr-2" />
@@ -119,15 +160,16 @@ export const VerifyReceiptModal = ({ open, onOpenChange }: VerifyReceiptModalPro
               value={manualHash}
               onChange={(e) => setManualHash(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && manualHash.trim()) void verifyReceipt(manualHash);
+                if (e.key === 'Enter' && manualHash.trim()) verifyReceipt(manualHash);
               }}
+              disabled={indexLoading || !!indexError}
               className="flex-1 bg-gray-700 border-gray-600 text-white font-mono text-sm"
             />
             <Button
               type="button"
               variant="outline"
-              disabled={!manualHash.trim() || verifying}
-              onClick={() => void verifyReceipt(manualHash)}
+              disabled={!manualHash.trim() || verifying || indexLoading || !!indexError}
+              onClick={() => verifyReceipt(manualHash)}
               className="border-gray-600 text-gray-300 hover:bg-gray-700 shrink-0"
             >
               {verifying ? 'Checking…' : 'Verify'}
