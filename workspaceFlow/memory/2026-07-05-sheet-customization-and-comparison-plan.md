@@ -153,4 +153,6 @@ Avoid: “polling app,” “survey platform,” “registration system.”
 - SignUpGenius: RSVP, quantity limits, export — support.signupgenius.com
 - Jibble: QR kiosk — jibble.io/help
 
-**Tracking:** Active work → [`2026-07-05-feature-checklist-active.md`](./2026-07-05-feature-checklist-active.md) · Backlog ideas → [`2026-07-05-feature-suggestions.md`](./2026-07-05-feature-suggestions.md)
+**Tracking:** Active work (20 items + ship hygiene) → [`2026-07-05-feature-checklist-active.md`](./2026-07-05-feature-checklist-active.md) · Remaining backlog → [`2026-07-05-feature-suggestions.md`](./2026-07-05-feature-suggestions.md)
+
+**2026-07-05 scope additions:** Promoted suggestions #1–#4; creator-only entry edit (#18–20); attendee self-edit deferred; sheet clone (#5) already shipped in `MusterSheetCard`.
