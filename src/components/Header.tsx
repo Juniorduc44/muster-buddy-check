@@ -1,15 +1,16 @@
 import React from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
-import { Shield, LogOut, ExternalLink, Heart, User } from 'lucide-react';
+import { Shield, ShieldCheck, LogOut, ExternalLink, Heart, User, Menu } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
-import { Menu } from 'lucide-react';
+import { VerifyReceiptModal } from '@/components/VerifyReceiptModal';
 
 export const Header = () => {
   const { user, signOut, isGuest } = useAuth();
   const isMobile = useIsMobile();
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [verifyOpen, setVerifyOpen] = React.useState(false);
 
   // Debug logging
   console.log({ isMobile, isGuest, user });
@@ -38,15 +39,28 @@ export const Header = () => {
             <span className="text-gray-300 text-sm mb-1">
               {user && !isGuest ? user.email : 'Guest Mode'}
             </span>
-            <Button
-              variant="outline"
-              size="icon"
-              className="border-gray-600 text-gray-300 hover:bg-gray-700"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
-            >
-              <Menu className="h-6 w-6" />
-            </Button>
+            <div className="flex items-center gap-2">
+              {user && !isGuest && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setVerifyOpen(true)}
+                  className="bg-green-600 hover:bg-green-700 text-white"
+                >
+                  <ShieldCheck className="h-4 w-4 mr-1" />
+                  Verify
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="icon"
+                className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open menu"
+              >
+                <Menu className="h-6 w-6" />
+              </Button>
+            </div>
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetContent side="right" className="bg-gray-800 text-white w-full max-w-[80vw] p-6 sm:w-64">
                 <div className="flex flex-col gap-4">
@@ -114,6 +128,17 @@ export const Header = () => {
                 Sign In / Sign Up
               </Button>
             )}
+            {user && !isGuest && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setVerifyOpen(true)}
+                className="bg-green-600 hover:bg-green-700 text-white"
+              >
+                <ShieldCheck className="h-4 w-4 mr-2" />
+                Verify
+              </Button>
+            )}
             <a
               href="https://pay.zaprite.com/pl_iT3k7W4JRo"
               target="_blank"
@@ -167,6 +192,10 @@ export const Header = () => {
           </div>
         )}
       </div>
+
+      {user && !isGuest && (
+        <VerifyReceiptModal open={verifyOpen} onOpenChange={setVerifyOpen} />
+      )}
     </header>
   );
 };
