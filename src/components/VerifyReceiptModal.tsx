@@ -16,7 +16,8 @@ import {
   parseReceiptHash,
   type ReceiptLookup,
 } from '@/lib/verify-receipt';
-import { Camera, CheckCircle, ShieldCheck, XCircle } from 'lucide-react';
+import { appLog, downloadAppLogs } from '@/lib/app-log';
+import { Camera, CheckCircle, Download, ShieldCheck, XCircle } from 'lucide-react';
 
 interface VerifyReceiptModalProps {
   open: boolean;
@@ -49,11 +50,13 @@ export const VerifyReceiptModal = ({ open, onOpenChange }: VerifyReceiptModalPro
     if (!user) return;
     setIndexLoading(true);
     setIndexError(null);
+    appLog('info', 'verify', 'Verify modal opened');
     try {
       setReceiptIndex(await fetchCreatorReceiptIndex(user.id));
-    } catch {
+    } catch (err) {
       setReceiptIndex(null);
       setIndexError('Could not load your attendance records. Try again.');
+      appLog('error', 'verify', 'Receipt index load failed in modal', err);
     } finally {
       setIndexLoading(false);
     }
@@ -99,6 +102,10 @@ export const VerifyReceiptModal = ({ open, onOpenChange }: VerifyReceiptModalPro
     setVerifyResult(null);
 
     const record = lookupInReceiptIndex(receiptIndex, hash);
+    appLog('info', 'verify', record ? 'Receipt matched' : 'Receipt not in index', {
+      hashPrefix: hash.slice(0, 8),
+      indexSize: receiptIndex.size,
+    });
     setVerifyResult(
       record
         ? { status: 'match', record }
@@ -136,10 +143,22 @@ export const VerifyReceiptModal = ({ open, onOpenChange }: VerifyReceiptModalPro
             <p className="text-sm text-gray-400">Loading your attendance records…</p>
           )}
           {indexError && (
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-yellow-800 bg-yellow-900/20 p-3 text-sm text-yellow-300">
-              <span>{indexError}</span>
-              <Button type="button" size="sm" variant="outline" onClick={() => void loadIndex()}>
-                Retry
+            <div className="rounded-lg border border-yellow-800 bg-yellow-900/20 p-3 text-sm text-yellow-300 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span>{indexError}</span>
+                <Button type="button" size="sm" variant="outline" onClick={() => void loadIndex()}>
+                  Retry
+                </Button>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="text-yellow-200/80 hover:text-yellow-100 px-0 h-auto"
+                onClick={downloadAppLogs}
+              >
+                <Download className="h-3 w-3 mr-1" />
+                Download debug log
               </Button>
             </div>
           )}
@@ -188,7 +207,7 @@ export const VerifyReceiptModal = ({ open, onOpenChange }: VerifyReceiptModalPro
                     {verifyResult.record.first_name} {verifyResult.record.last_name}
                   </p>
                   <p className="text-sm text-gray-300">
-                    Sheet: {verifyResult.record.mustersheets?.name ?? 'Unknown sheet'}
+                    Sheet: {verifyResult.record.mustersheets?.title ?? 'Unknown sheet'}
                   </p>
                   <p className="text-sm text-gray-300">
                     Checked in {formatCheckedIn(verifyResult.record.timestamp).date} at{' '}
