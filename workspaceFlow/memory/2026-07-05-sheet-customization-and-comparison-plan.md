@@ -1,0 +1,156 @@
+# Sheet Customization & Comparison Plan
+
+_Status: planning · 2026-07-05 · No app code until user approves each checklist slice_
+
+## North Star
+
+MusterSheets stays a **privacy-first, low-barrier QR/link check-in tool**. Attendees never need an account. Creators own their data via Supabase RLS. Receipt verification stays **creator-only**. New capabilities should extend “a sheet” as a configurable response surface — attendance, RSVP, simple votes, feedback — without becoming a full form-builder or paid ticketing product.
+
+**Design guardrails (non-negotiable):**
+
+| Principle | What it means in practice |
+|-----------|--------------------------|
+| Low barrier | QR scan → submit in &lt;30s on mobile; no app install, no attendee login |
+| Privacy | PII visible only to sheet creator; no public verify route; minimal data collection |
+| RLS-first | Every new column/table gets explicit policies; never “open SELECT by hash” |
+| On-device where possible | QR gen/scan stays client-side; no third-party image APIs |
+| Incremental slices | Ship one checklist item at a time; selective-merge to `main` |
+
+---
+
+## Immediate Request: Name Mandate Toggle
+
+**User need:** Facilitators feel first/last name are always mandatory even when identity doesn’t matter (polls, anonymous feedback, headcounts).
+
+### Recommended first slice → see [active checklist](./2026-07-05-feature-checklist-active.md)
+
+### Implementation analysis
+
+**Option A — Reuse `required_fields` (Ponytail pick for slice 1)**
+
+| Touch | Change |
+|-------|--------|
+| `src/data/preloaded-sheets.tsx` | Remove `required: true` lock on `first_name` / `last_name` |
+| `CreateSheetModal` / `EditSheetPage` | Allow toggling name fields off; label: “Require attendee name” or per-field toggles |
+| `AttendancePage` | Render only fields in `sheet.required_fields`; `required` attr follows array membership; drop hardcoded `!formData.first_name \|\| !formData.last_name` gate |
+| `ResultsPage` + verify UI | Display `formatAttendeeName(record)` → `"Unnamed response"` when both empty |
+| CSV export | Keep empty cells for name columns (already mostly there) |
+| DB | **No migration** — insert `''` into non-null `first_name` / `last_name` columns |
+
+**Option B — `name_required boolean` on `mustersheets`**
+
+Better if UX is “fields always visible but optional.” Costs a migration, type regen, and parallel logic alongside `required_fields`. Defer unless user wants visible-optional names.
+
+**Privacy note:** Empty names improve anonymity but receipts still bind to a row hash — creator can still prove attendance without knowing identity. Good fit.
+
+---
+
+## RSVP Sign-Up Tools (user-approved on active checklist)
+
+Natural extension: same QR flow, different **response shape**.
+
+### Minimal RSVP slice (fits privacy model)
+
+1. **Sheet setting** `sheet_mode`: `checkin` \| `rsvp` (default `checkin`) — or RSVP template preset only at first.
+2. **Attendee fields:** `rsvp_status` (`yes` \| `no` \| `maybe`), optional `guest_count` (integer 0–N).
+3. **Storage:** New nullable columns on `musterentries` *or* `jsonb` `extra_responses` on entry (ponytail: columns first for CSV clarity).
+4. **Attendance page:** Replace/sign-in form with RSVP form when mode is `rsvp`; still no account.
+5. **Results:** Summary row — “12 Yes · 3 Maybe · 5 No · 18 guests”; per-row detail for creator.
+6. **RLS:** Same INSERT/SELECT policies — no new public surfaces.
+
+### RSVP stretch (later checklist / suggestions)
+
+- Slot quantity limits per option (needs `sheet_capacity` + counted subquery policy)
+- Waitlist when full
+- Email reminders (needs consent + Supabase Edge/cron — higher trust boundary)
+
+**Avoid early:** Payment, calendar sync, mass email — different product, higher compliance surface.
+
+---
+
+## Current App Capabilities (baseline)
+
+- Public QR/link sign-in, no attendee account
+- Creator-owned sheets, Supabase RLS, public/private submission toggle
+- Preset templates, predefined fields via `required_fields`
+- Expiration, active/inactive, CSV export, receipt hash + creator verify (per-sheet + global header)
+- On-device QR generation and receipt scanning (`qr-decode.ts`, `VerifyReceiptModal`)
+
+**Gaps:** Names hard-locked; no creator-authored questions; no choice/RSVP/rating types; no aggregate summaries; weak duplicate-response control; Policy 4 anon UPDATE exposure still open.
+
+---
+
+## Comparison Chart
+
+| Product type | Examples | Their strength | MusterSheets today | Gap | Add if… | Don’t add if… |
+|--------------|----------|--------------|-------------------|-----|---------|---------------|
+| General forms | Google Forms, MS Forms | Arbitrary questions, branching, summaries | Fixed fields, CSV | Custom Qs, required toggles, summaries | Need feedback/votes without rebrand | Scope becomes “form builder” |
+| Live polling | Slido, Poll Everywhere | Live charts, Q&A upvotes | QR + row storage | Choice fields + totals | Meetings need instant counts | Building presentation mode |
+| Event check-in | Eventbrite | Tickets, paid registration | QR check-in + receipts | Lookup, capacity | Free events, simple lists | Payments/tickets |
+| Time/attendance | Jibble | GPS, biometrics, timesheets | Timestamp + receipt | Kiosk, check-out | Shift/class duration | Location/biometrics (trust risk) |
+| RSVP/sign-up | SignUpGenius | Yes/No/Maybe, slots, waitlist | Title + link + rows | RSVP status, guest count, limits | Events need headcount before day-of | Full scheduling suite |
+
+---
+
+## Implementation Roadmap (phased)
+
+### Phase 1 — Reduce strictness *(active checklist)*
+
+Name mandate via `required_fields`; unnamed fallbacks; copy updates on create/edit/attend/results.
+
+### Phase 2 — Creator field control
+
+Per-field required/optional for predefined fields; one custom short-text question (`extra_responses jsonb` migration).
+
+### Phase 3 — Vote-like sheets
+
+Single-choice custom field; creator-only totals on Results (bar/%); individual rows unchanged.
+
+### Phase 4 — RSVP *(on active checklist)*
+
+RSVP mode, status + guest count, results summary; optional capacity in Phase 4b.
+
+### Phase 5 — Privacy & anti-abuse
+
+Anonymous response mode; tighten Policy 4 hash UPDATE; soft one-response-per-device; optional email soft-lock.
+
+### Phase 6 — Advanced *(mostly suggestions backlog)*
+
+Multi-select, ranking, rating, waitlist, check-out duration, live board.
+
+---
+
+## Product Language
+
+Prefer: **sheet**, **collect responses**, **questions**, **choices**, **responses**, **results**.
+
+Avoid: “polling app,” “survey platform,” “registration system.”
+
+---
+
+## Per-Feature Privacy / Implementation Notes
+
+| Feature | Privacy impact | Implementation sketch |
+|---------|----------------|----------------------|
+| Name optional | ↑ anonymity option | `required_fields` only; empty string insert |
+| Custom text Q | Creator sees answers | `jsonb` on entry or child `musterresponses` table + RLS via sheet ownership |
+| Single-choice | Low PII; aggregate safe | Store choice key in `jsonb`; Results computes counts client-side from loaded rows |
+| RSVP | Medium (intent + guests) | Enum column; summary in Results; same RLS |
+| Anonymous mode | ↑ no name/email collected | Hide identity fields; optional `display_label` on receipt (“Response #42”) |
+| Public results | ↓ can leak totals | Default off; creator-only; if enabled, totals only — never row-level public |
+| One-response lock | Anti-spam | `localStorage` sheet+device key (soft); stricter needs attendee auth (harder barrier) |
+| Capacity limits | Prevents over-collection | `max_responses` on sheet; INSERT policy WITH CHECK count &lt; max |
+| Live results | Exposure during event | WebSocket or poll — defer; static refresh on Results is enough for v1 |
+
+---
+
+## Source Notes
+
+- Google Forms: question types, required, branching — support.google.com/docs
+- Microsoft Forms: types, settings, export — support.microsoft.com/forms
+- Slido / Poll Everywhere: poll activity types — vendor help centers
+- Eventbrite check-in — eventbrite.com/organizer/features
+- SignUpGenius: RSVP, quantity limits, export — support.signupgenius.com
+- Jibble: QR kiosk — jibble.io/help
+
+**Tracking:** Active work → [`2026-07-05-feature-checklist-active.md`](./2026-07-05-feature-checklist-active.md) · Backlog ideas → [`2026-07-05-feature-suggestions.md`](./2026-07-05-feature-suggestions.md)
