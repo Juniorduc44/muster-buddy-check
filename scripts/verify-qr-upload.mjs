@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import QRCode from 'qrcode';
+import { PNG } from 'pngjs';
 import { createWorker } from 'qr-scanner/qr-scanner-worker.min.js';
 
 const receipt = '0123456789abcdef'.repeat(4);
@@ -77,7 +78,23 @@ assert.equal(decode(renderQr(genericQr, 169, 179, 150), 5), genericQr, 'small 16
 assert.equal(decode(renderQr(genericQr, 169, 179, 150, 2), 6), genericQr, 'small QR with two-module margin');
 assert.equal(decode(renderQr(denseQr, 189, 189, 180, 2), 7), denseQr, 'dense 189x189 QR image');
 
-console.log('QR upload verification passed: receipt and generic QR images decoded.');
+const fixturePath = 'docs/screenshots/qr_scan_00.png';
+const fixturePng = PNG.sync.read(readFileSync(fixturePath));
+const fixtureRgba = new Uint8ClampedArray(fixturePng.width * fixturePng.height * 4);
+for (let i = 0, j = 0; i < fixturePng.data.length; i += 4, j += 4) {
+  fixtureRgba[j] = fixturePng.data[i];
+  fixtureRgba[j + 1] = fixturePng.data[i + 1];
+  fixtureRgba[j + 2] = fixturePng.data[i + 2];
+  fixtureRgba[j + 3] = 255;
+}
+const fixtureHash = decode(
+  { data: fixtureRgba, width: fixturePng.width, height: fixturePng.height },
+  99
+);
+assert.match(fixtureHash ?? '', /^[a-f0-9]{64}$/i, `${fixturePath} should decode to a receipt hash`);
+
+console.log('QR upload verification passed: receipt, generic, and fixture images decoded.');
+console.log(`Fixture ${fixturePath}: ${fixtureHash}`);
 
 const fixtureIndex = process.argv.indexOf('--camera-fixture');
 if (fixtureIndex !== -1) {

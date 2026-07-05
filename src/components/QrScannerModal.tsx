@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import QrScanner from 'qr-scanner';
+import { decodeQrImage } from '@/lib/qr-decode';
 import {
   Dialog,
   DialogContent,
@@ -80,6 +81,7 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
         });
 
         await scanner.start();
+        scanner.setInversionMode('both');
         clearTimeout(startTimeout);
         if (cancelled) {
           scanner.destroy();
@@ -128,11 +130,7 @@ export const QrScannerModal = ({ open, onOpenChange, onDecode }: QrScannerModalP
     setDecoding(true);
 
     try {
-      const result = await QrScanner.scanImage(file, {
-        returnDetailedScanResult: true,
-        alsoTryWithoutScanRegion: true,
-      });
-      onDecode(result.data);
+      onDecode(await decodeQrImage(file));
     } catch {
       setError(
         'No QR code found in that image. Make sure the QR fills most of the frame and is in focus, then try again.'
