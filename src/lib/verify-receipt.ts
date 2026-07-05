@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { appLog } from '@/lib/app-log';
 import { isValidHashFormat } from '@/lib/hash-utils';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -6,7 +7,7 @@ export type MusterEntry = Tables<'musterentries'>;
 export type MusterSheet = Tables<'mustersheets'>;
 
 export type ReceiptLookup = MusterEntry & {
-  mustersheets: Pick<MusterSheet, 'id' | 'name'> | null;
+  mustersheets: Pick<MusterSheet, 'id' | 'title'> | null;
 };
 
 /** Pull a 64-char hex receipt hash out of scanned text or a pasted code. */
@@ -23,15 +24,22 @@ export function parseReceiptHash(raw: string): string | null {
 export async function fetchCreatorReceiptIndex(
   creatorId: string
 ): Promise<Map<string, ReceiptLookup>> {
+  appLog('info', 'verify', 'Loading receipt index', { creatorId });
+
   const { data: sheets, error: sheetsError } = await supabase
     .from('mustersheets')
-    .select('id, name')
+    .select('id, title')
     .eq('creator_id', creatorId);
 
-  if (sheetsError) throw sheetsError;
+  if (sheetsError) {
+    appLog('error', 'verify', 'Failed to load sheets', sheetsError);
+    throw sheetsError;
+  }
 
   const sheetMap = new Map((sheets ?? []).map((s) => [s.id, s]));
   const sheetIds = [...sheetMap.keys()];
+  appLog('info', 'verify', 'Sheets loaded', { count: sheetIds.length });
+
   if (sheetIds.length === 0) return new Map();
 
   const { data: entries, error: entriesError } = await supabase
@@ -39,7 +47,10 @@ export async function fetchCreatorReceiptIndex(
     .select('*')
     .in('sheet_id', sheetIds);
 
-  if (entriesError) throw entriesError;
+  if (entriesError) {
+    appLog('error', 'verify', 'Failed to load entries', entriesError);
+    throw entriesError;
+  }
 
   const index = new Map<string, ReceiptLookup>();
   for (const entry of entries ?? []) {
@@ -49,6 +60,12 @@ export async function fetchCreatorReceiptIndex(
       mustersheets: sheetMap.get(entry.sheet_id) ?? null,
     });
   }
+
+  appLog('info', 'verify', 'Receipt index ready', {
+    entries: entries?.length ?? 0,
+    hashed: index.size,
+  });
+
   return index;
 }
 
