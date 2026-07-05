@@ -1,6 +1,6 @@
 # Sheet Customization & Comparison Plan
 
-_Status: planning · 2026-07-05 · No app code until user approves each checklist slice_
+_Status: active · 2026-07-05 · Phase 1 shipped to `main`; remaining slices per checklist_
 
 ## North Star
 
@@ -18,11 +18,31 @@ MusterSheets stays a **privacy-first, low-barrier QR/link check-in tool**. Atten
 
 ---
 
-## Immediate Request: Name Mandate Toggle
+## Phase 1 — Name mandate toggle ✅ SHIPPED (`87b10fc`)
 
 **User need:** Facilitators feel first/last name are always mandatory even when identity doesn’t matter (polls, anonymous feedback, headcounts).
 
-### Recommended first slice → see [active checklist](./2026-07-05-feature-checklist-active.md)
+**Shipped:** Create/Edit **Require attendee name** switch; Attendance respects `required_fields`; **Unnamed response** in Results/verify/CSV. Rollback tag: **`v4.3.0`**.
+
+Details → [active checklist Phase 1](./2026-07-05-feature-checklist-active.md) · [memory note](./2026-07-05-phase1-name-mandate.md)
+
+---
+
+## Next up: Sheet field editing (Phase 3 on checklist)
+
+**User need:** Beyond turning names on/off, creators should **choose which fields** appear on a sheet and **mark each required or optional** when collecting responses.
+
+| Slice | What |
+|-------|------|
+| Field picker | Add/remove predefined fields (email, phone, rank, etc.) on Create + Edit — partial UI exists via `FIELD_OPTIONS`; checklist **#11** productizes parity and copy |
+| Per-field required | Included field ≠ always required; checklist **#12** |
+| Custom Q + choice | Checklist **#13–#14** |
+
+Entry correction for submitted rows → Phase 5 checklist **#19–#21** (creator-only edit on Results).
+
+---
+
+## Phase 1 implementation notes (archived)
 
 ### Implementation analysis
 
@@ -76,7 +96,7 @@ Natural extension: same QR flow, different **response shape**.
 - Expiration, active/inactive, CSV export, receipt hash + creator verify (per-sheet + global header)
 - On-device QR generation and receipt scanning (`qr-decode.ts`, `VerifyReceiptModal`)
 
-**Gaps:** Names hard-locked; no creator-authored questions; no choice/RSVP/rating types; no aggregate summaries; weak duplicate-response control; Policy 4 anon UPDATE exposure still open.
+**Gaps:** Per-field required/optional not fully productized; no creator-authored questions; no choice/RSVP/rating types; no aggregate summaries; no creator entry edit UI; weak duplicate-response control; Policy 4 anon UPDATE exposure still open.
 
 ---
 
@@ -94,29 +114,33 @@ Natural extension: same QR flow, different **response shape**.
 
 ## Implementation Roadmap (phased)
 
-### Phase 1 — Reduce strictness *(active checklist)*
+### Phase 1 — Name mandate toggle ✅ *shipped `87b10fc`*
 
-Name mandate via `required_fields`; unnamed fallbacks; copy updates on create/edit/attend/results.
+Require-attendee-name switch; unnamed fallbacks; Results/verify/CSV updates.
 
-### Phase 2 — Creator field control
+### Phase 2 — RSVP *(active checklist #6–10)*
 
-Per-field required/optional for predefined fields; one custom short-text question (`extra_responses jsonb` migration).
+RSVP mode, status + guest count, results summary.
 
-### Phase 3 — Vote-like sheets
+### Phase 3 — Sheet field editing & control *(active checklist #11–14)*
 
-Single-choice custom field; creator-only totals on Results (bar/%); individual rows unchanged.
+Field include/exclude on create/edit; per-field required/optional; custom short-text + single-choice questions (`extra_responses jsonb` migration).
 
-### Phase 4 — RSVP *(on active checklist)*
+### Phase 4 — Anonymous mode *(active checklist #15–18)*
 
-RSVP mode, status + guest count, results summary; optional capacity in Phase 4b.
+Anonymous preset; receipt/results copy; creator docs.
 
-### Phase 5 — Privacy & anti-abuse
+### Phase 5 — Creator entry edit *(active checklist #19–21)*
 
-Anonymous response mode; tighten Policy 4 hash UPDATE; soft one-response-per-device; optional email soft-lock.
+Edit submitted row fields from Results; creator-only RLS.
 
-### Phase 6 — Advanced *(mostly suggestions backlog)*
+### Phase 6 — Privacy & anti-abuse *(suggestions backlog)*
 
-Multi-select, ranking, rating, waitlist, check-out duration, live board.
+Tighten Policy 4 hash UPDATE; soft one-response-per-device; optional email soft-lock.
+
+### Phase 7 — Advanced *(mostly suggestions backlog)*
+
+Multi-select, ranking, rating, waitlist, check-out duration, live board; RSVP capacity limits.
 
 ---
 

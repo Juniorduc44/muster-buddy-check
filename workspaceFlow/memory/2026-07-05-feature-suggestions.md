@@ -1,6 +1,6 @@
 # Feature Suggestions (Backlog)
 
-_Last updated: 2026-07-05 · Remaining ideas — **not** on active checklist unless re-promoted_
+_Last updated: 2026-07-05 (night) · Remaining ideas — **not** on active checklist unless re-promoted_
 
 Active work: [`2026-07-05-feature-checklist-active.md`](./2026-07-05-feature-checklist-active.md)
 
@@ -10,10 +10,11 @@ Active work: [`2026-07-05-feature-checklist-active.md`](./2026-07-05-feature-che
 
 | # | Suggestion | Active checklist items |
 |---|------------|------------------------|
-| 1 | Per-field required/optional | **11** |
-| 2 | Custom short-text question | **12** |
-| 3 | Single-choice + totals | **13** |
-| 4 | Anonymous response mode | **14–17** (detail in active checklist) |
+| — | Name mandate toggle | **1–5** ✅ shipped `87b10fc` |
+| 1 | Sheet field picker + per-field required/optional | **11–12** |
+| 2 | Custom short-text question | **13** |
+| 3 | Single-choice + totals | **14** |
+| 4 | Anonymous response mode | **15–18** (detail in active checklist) |
 
 ---
 
@@ -29,7 +30,7 @@ Active work: [`2026-07-05-feature-checklist-active.md`](./2026-07-05-feature-che
 
 | # | Original idea | Decision |
 |---|---------------|----------|
-| 6 | Attendee self-edit window | **Out of scope for now.** User wants edit limited to **sheet creator** only → active items **18–20**. Logged-in attendee editing their own row deferred. |
+| 6 | Attendee self-edit window | **Out of scope for now.** User wants edit limited to **sheet creator** only → active items **19–21**. Logged-in attendee editing their own row deferred. |
 
 ---
 

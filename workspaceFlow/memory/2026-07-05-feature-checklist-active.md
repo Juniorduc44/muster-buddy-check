@@ -1,18 +1,27 @@
 # Feature Implementation Checklist (Active)
 
-_Last updated: 2026-07-05 · Final approved backlog — check off as shipped to `main`_
+_Last updated: 2026-07-05 (night) · Check off as shipped to `main`_
 
 Reference plan: [`2026-07-05-sheet-customization-and-comparison-plan.md`](./2026-07-05-sheet-customization-and-comparison-plan.md)
 
 ---
 
-## Phase 1 — Name mandate toggle (recommended first slice)
+## Phase 1 — Name mandate toggle ✅ SHIPPED
 
-- [x] **1. Require-attendee-name control** — Toggle in Create Sheet + Edit Sheet (reuse `required_fields`; names togglable like other fields)
+**On `main`:** `87b10fc` · **Rollback tag:** `v4.3.0` (pre–Phase 1 checkpoint with working scanner + global verify)
+
+- [x] **1. Require-attendee-name control** — Toggle in Create Sheet + Edit Sheet (`required_fields`; enable/disable mandatory first + last name)
 - [x] **2. Enabled behavior** — When names in `required_fields`, keep current required first/last UX on Attendance page
 - [x] **3. Disabled behavior** — When names absent from `required_fields`, hide name inputs; allow submit without names
 - [x] **4. Results & verify display** — Show **"Unnamed response"** when both names empty (Results table, verify match card)
 - [x] **5. CSV export** — Empty name cells export cleanly (no `"undefined"`, no forced placeholder)
+
+**Phase 1 ship hygiene**
+
+- [x] No DB migration required
+- [x] Selective merge to `main` — `87b10fc`
+- [x] Memory note **DONE** — [`2026-07-05-phase1-name-mandate.md`](./2026-07-05-phase1-name-mandate.md)
+- [ ] `npm run build` + manual mobile test on Netlify (user to confirm Phase 1 deploy)
 
 ---
 
@@ -26,11 +35,14 @@ Reference plan: [`2026-07-05-sheet-customization-and-comparison-plan.md`](./2026
 
 ---
 
-## Phase 3 — Field control (from suggestions #1–#3)
+## Phase 3 — Sheet field editing & control
 
-- [ ] **11. Per-field required/optional** — Creator marks each predefined field (email, phone, rank, etc.) required or optional independently in create/edit; Attendance form `required` attr follows config
-- [ ] **12. Custom short-text question** — One creator-defined question per sheet (e.g. “Dietary restrictions?”); store answer in `jsonb` `extra_responses` or dedicated column; creator-only in Results/CSV
-- [ ] **13. Single-choice question + totals** — One creator-defined choice question (fixed options list); store selected option key; Results shows bar/count/% for creator; row detail still creator-only
+Creators configure **which** fields appear on a sheet and **whether** each is required — beyond the name-only switch shipped in Phase 1.
+
+- [ ] **11. Sheet field picker (create/edit)** — Creator adds/removes predefined fields (email, phone, rank, unit, badge, age) on Create + Edit; Attendance form renders only selected fields; copy explains “click to include/exclude”
+- [ ] **12. Per-field required/optional** — Each included field can be marked required or optional independently (not all-or-nothing); Attendance `required` attr follows per-field config (may extend `required_fields` model or add parallel metadata)
+- [ ] **13. Custom short-text question** — One creator-defined question per sheet (e.g. “Dietary restrictions?”); store answer in `jsonb` `extra_responses` or dedicated column; creator-only in Results/CSV
+- [ ] **14. Single-choice question + totals** — One creator-defined choice question (fixed options list); store selected option key; Results shows bar/count/% for creator; row detail still creator-only
 
 ---
 
@@ -38,10 +50,10 @@ Reference plan: [`2026-07-05-sheet-customization-and-comparison-plan.md`](./2026
 
 See **“What anonymous mode is”** below before building.
 
-- [ ] **14. Anonymous sheet preset/toggle** — Creator enables “collect without identity”; auto-removes name/email/phone from `required_fields` and hides identity inputs on Attendance page
-- [ ] **15. Anonymous receipt copy** — Post-submit receipt shows non-identifying label (e.g. “Response recorded” + hash) instead of “Thank you {first_name}”
-- [ ] **16. Anonymous Results labels** — Rows without identity show “Anonymous response #&lt;n&gt;” (stable per row, not public); verify still works via hash
-- [ ] **17. Anonymous docs in UI** — Short creator note: receipts still prove attendance to **you**; anonymity is from other attendees/public, not from creator verify
+- [ ] **15. Anonymous sheet preset/toggle** — Creator enables “collect without identity”; auto-removes name/email/phone from `required_fields` and hides identity inputs on Attendance page
+- [ ] **16. Anonymous receipt copy** — Post-submit receipt shows non-identifying label (e.g. “Response recorded” + hash) instead of “Thank you {first_name}”
+- [ ] **17. Anonymous Results labels** — Rows without identity show “Anonymous response #&lt;n&gt;” (stable per row, not public); verify still works via hash
+- [ ] **18. Anonymous docs in UI** — Short creator note: receipts still prove attendance to **you**; anonymity is from other attendees/public, not from creator verify
 
 ---
 
@@ -49,13 +61,13 @@ See **“What anonymous mode is”** below before building.
 
 **Scope decision (2026-07-05):** No attendee self-edit (even for logged-in users). Only the **sheet creator** may correct a row. Keeps RLS simple and control on creator side.
 
-- [ ] **18. Edit entry on Results** — Creator can open/edit a row (names, optional fields, RSVP status, custom answers) from Results page
-- [ ] **19. Edit entry RLS** — Reuse existing “Creators UPDATE their sheet's entries” policy; no new anon/authed attendee UPDATE path
-- [ ] **20. Edit entry audit** — Optional `updated_at` on row or toast “Entry updated” (no full audit log required for v1)
+- [ ] **19. Edit entry on Results** — Creator can open/edit a row (names, optional fields, RSVP status, custom answers) from Results page
+- [ ] **20. Edit entry RLS** — Reuse existing “Creators UPDATE their sheet's entries” policy; no new anon/authed attendee UPDATE path
+- [ ] **21. Edit entry audit** — Optional `updated_at` on row or toast “Entry updated” (no full audit log required for v1)
 
 ---
 
-## Ship hygiene (each phase)
+## Ship hygiene (Phases 2+)
 
 - [ ] Migration applied to live Supabase (when schema changes)
 - [ ] `npm run build` + manual mobile test on Netlify
@@ -86,3 +98,4 @@ See **“What anonymous mode is”** below before building.
 ## Already in the app (not on checklist)
 
 - **Sheet duplicate/clone** — `MusterSheetCard` → “Clone sheet” copies title, description, `required_fields`, `time_format`, `expires_at` to a new sheet. Suggestion #5 was backlog redundancy; no new work unless clone should also copy `is_public`, RSVP mode, etc. after those features ship.
+- **Basic field toggles on create/edit** — `FIELD_OPTIONS` grid exists today; Phase 3 **#11–#12** formalizes include/exclude + per-field required as first-class checklist work (not fully productized yet).
