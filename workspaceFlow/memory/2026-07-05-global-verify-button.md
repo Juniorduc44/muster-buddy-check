@@ -13,8 +13,18 @@ mobile menu) to scan/paste any receipt QR without opening a specific sheet's Res
 - No new query surface beyond what owners already have on Results.
 
 ## Implementation
-- `src/lib/verify-receipt.ts` — `parseReceiptHash`, `lookupCreatorReceipt`
+- `src/lib/verify-receipt.ts` — `parseReceiptHash`, `fetchCreatorReceiptIndex`, `lookupInReceiptIndex`
 - `src/components/VerifyReceiptModal.tsx` — scan/paste UI (reuses `QrScannerModal`)
 - `src/components/Header.tsx` — **Verify** button when `user && !isGuest` (mobile + desktop)
 
 Per-sheet verify on `ResultsPage` unchanged (local match against loaded records).
+
+## Fix (2026-07-05) — global verify returned "Could not look up"
+**Cause:** Global path used a one-off PostgREST query (`.eq('attendance_hash', hash)` +
+`mustersheets` embed + `.maybeSingle()`). That differed from the working per-sheet path
+(in-memory `records.find` with **case-insensitive** compare). The API query could error
+(embed/`maybeSingle` quirks) or miss on case — per-sheet never had that problem.
+
+**Fix:** On modal open, load all creator entries (same RLS as Results), build a
+`Map<lowercaseHash, entry+sheetName>`, verify via O(1) dictionary lookup — identical
+logic to per-sheet verify, scoped to all owned sheets.

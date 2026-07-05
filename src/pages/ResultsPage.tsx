@@ -28,7 +28,8 @@ import {
   XCircle
 } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
-import { formatHashForDisplay, isValidHashFormat } from '@/lib/hash-utils';
+import { formatHashForDisplay } from '@/lib/hash-utils';
+import { parseReceiptHash } from '@/lib/verify-receipt';
 import { QrScannerModal } from '@/components/QrScannerModal';
 
 // Corrected table types to match Supabase schema
@@ -60,10 +61,9 @@ export const ResultsPage = () => {
   // Policy 5 loaded only this creator's entries), so a match here is proof the
   // receipt belongs to an attendee of this sheet — no extra query, no exposure.
   const verifyReceipt = (raw: string, decodedFromQr = false) => {
-    const embedded = raw.replace(/\s/g, '').match(/[a-fA-F0-9]{64}/);
-    const hash = embedded ? embedded[0] : raw.replace(/\s/g, '');
+    const hash = parseReceiptHash(raw);
 
-    if (!isValidHashFormat(hash)) {
+    if (!hash) {
       setVerifyResult({
         status: 'invalid',
         message: decodedFromQr

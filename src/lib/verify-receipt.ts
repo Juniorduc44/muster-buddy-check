@@ -16,18 +16,46 @@ export function parseReceiptHash(raw: string): string | null {
   return isValidHashFormat(hash) ? hash : null;
 }
 
-/** Creator-only: find a receipt among entries on sheets this user owns (RLS Policy 5). */
-export async function lookupCreatorReceipt(hash: string): Promise<ReceiptLookup | null> {
-  const { data, error } = await supabase
+/**
+ * Build a case-insensitive hash → entry map for every sheet this creator owns.
+ * Same data path as ResultsPage (RLS Policy 5); lookup is plain key matching.
+ */
+export async function fetchCreatorReceiptIndex(
+  creatorId: string
+): Promise<Map<string, ReceiptLookup>> {
+  const { data: sheets, error: sheetsError } = await supabase
+    .from('mustersheets')
+    .select('id, name')
+    .eq('creator_id', creatorId);
+
+  if (sheetsError) throw sheetsError;
+
+  const sheetMap = new Map((sheets ?? []).map((s) => [s.id, s]));
+  const sheetIds = [...sheetMap.keys()];
+  if (sheetIds.length === 0) return new Map();
+
+  const { data: entries, error: entriesError } = await supabase
     .from('musterentries')
-    .select('*, mustersheets(id, name)')
-    .eq('attendance_hash', hash)
-    .maybeSingle();
+    .select('*')
+    .in('sheet_id', sheetIds);
 
-  if (error) {
-    console.error('[verify-receipt] lookup failed:', error);
-    throw error;
+  if (entriesError) throw entriesError;
+
+  const index = new Map<string, ReceiptLookup>();
+  for (const entry of entries ?? []) {
+    if (!entry.attendance_hash) continue;
+    index.set(entry.attendance_hash.toLowerCase(), {
+      ...entry,
+      mustersheets: sheetMap.get(entry.sheet_id) ?? null,
+    });
   }
+  return index;
+}
 
-  return data;
+/** O(1) dictionary lookup — mirrors ResultsPage's local match. */
+export function lookupInReceiptIndex(
+  index: Map<string, ReceiptLookup>,
+  hash: string
+): ReceiptLookup | null {
+  return index.get(hash.toLowerCase()) ?? null;
 }
