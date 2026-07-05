@@ -26,5 +26,15 @@ Per-sheet verify on `ResultsPage` unchanged (local match against loaded records)
 (embed/`maybeSingle` quirks) or miss on case — per-sheet never had that problem.
 
 **Fix:** On modal open, load all creator entries (same RLS as Results), build a
-`Map<lowercaseHash, entry+sheetName>`, verify via O(1) dictionary lookup — identical
+`Map<lowercaseHash, entry+sheetTitle>`, verify via O(1) dictionary lookup — identical
 logic to per-sheet verify, scoped to all owned sheets.
+
+## Fix (2026-07-05) — "Could not load your attendance records"
+**Cause:** Index query used `mustersheets.name`; schema column is **`title`**. PostgREST
+error on modal open before any hash lookup.
+
+**Fix:** `select('id, title')` + display `mustersheets.title`. Added `src/lib/app-log.ts`
+(localStorage ring buffer + download from verify error panel) for field troubleshooting.
+
+## Ship status
+All app changes on **`main`** through `3b4ee55` (live via Netlify).
