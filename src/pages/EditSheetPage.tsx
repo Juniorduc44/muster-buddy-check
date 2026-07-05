@@ -11,7 +11,9 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { AlertCircle, Calendar, Users, Clock, Save } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
-import { FIELD_OPTIONS } from '@/data/preloaded-sheets'; // Assuming this is available
+import { FIELD_OPTIONS } from '@/data/preloaded-sheets';
+import { Switch } from '@/components/ui/switch';
+import { setNameFieldsRequired, sheetRequiresName } from '@/lib/attendee-display';
 
 type MusterSheet = Tables<'mustersheets'>;
 
@@ -91,14 +93,13 @@ export const EditSheetPage = () => {
   };
 
   const handleFieldToggle = (fieldId: string) => {
-    const field = FIELD_OPTIONS.find(f => f.id === fieldId);
-    if (field?.required) return; // Can't remove required fields
-
-    setSelectedFields(prev =>
-      prev.includes(fieldId)
-        ? prev.filter(id => id !== fieldId)
-        : [...prev, fieldId]
+    setSelectedFields((prev) =>
+      prev.includes(fieldId) ? prev.filter((id) => id !== fieldId) : [...prev, fieldId]
     );
+  };
+
+  const handleRequireNameChange = (checked: boolean) => {
+    setSelectedFields((prev) => setNameFieldsRequired(prev, checked));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -293,6 +294,22 @@ export const EditSheetPage = () => {
               </div>
 
               <div className="space-y-3">
+                <div className="flex items-center justify-between rounded-lg border border-gray-600 bg-gray-700/50 p-3">
+                  <div>
+                    <Label htmlFor="require-name-edit" className="text-white">
+                      Require attendee name
+                    </Label>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Off = anonymous-friendly check-in (no name fields on the form).
+                    </p>
+                  </div>
+                  <Switch
+                    id="require-name-edit"
+                    checked={sheetRequiresName(selectedFields)}
+                    onCheckedChange={handleRequireNameChange}
+                  />
+                </div>
+
                 <Label className="text-white">Information to Collect</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {FIELD_OPTIONS.map((field) => (
@@ -303,21 +320,14 @@ export const EditSheetPage = () => {
                         selectedFields.includes(field.id)
                           ? 'bg-green-600/20 border-green-600 text-green-400'
                           : 'bg-gray-700 border-gray-600 text-gray-300 hover:border-gray-500'
-                      } ${field.required ? 'cursor-not-allowed opacity-75' : ''}`}
+                      }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">{field.label}</span>
-                        {field.required && (
-                          <Badge variant="secondary" className="text-xs bg-gray-600">
-                            Required
-                          </Badge>
-                        )}
-                      </div>
+                      <span className="text-sm font-medium">{field.label}</span>
                     </div>
                   ))}
                 </div>
                 <p className="text-sm text-gray-400">
-                  Click to toggle fields. First and Last Name are always required.
+                  Click to toggle optional fields. Use the switch above for first/last name.
                 </p>
               </div>
 

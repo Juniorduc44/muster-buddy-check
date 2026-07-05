@@ -17,6 +17,7 @@ import {
   type ReceiptLookup,
 } from '@/lib/verify-receipt';
 import { appLog, downloadAppLogs } from '@/lib/app-log';
+import { formatAttendeeName } from '@/lib/attendee-display';
 import { Camera, CheckCircle, Download, ShieldCheck, XCircle } from 'lucide-react';
 
 interface VerifyReceiptModalProps {
@@ -204,7 +205,7 @@ export const VerifyReceiptModal = ({ open, onOpenChange }: VerifyReceiptModalPro
                     <h3 className="text-green-400 font-semibold">Valid receipt</h3>
                   </div>
                   <p className="text-white font-medium">
-                    {verifyResult.record.first_name} {verifyResult.record.last_name}
+                    {formatAttendeeName(verifyResult.record.first_name, verifyResult.record.last_name)}
                   </p>
                   <p className="text-sm text-gray-300">
                     Sheet: {verifyResult.record.mustersheets?.title ?? 'Unknown sheet'}

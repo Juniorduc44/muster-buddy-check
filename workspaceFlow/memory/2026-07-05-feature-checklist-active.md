@@ -8,11 +8,11 @@ Reference plan: [`2026-07-05-sheet-customization-and-comparison-plan.md`](./2026
 
 ## Phase 1 — Name mandate toggle (recommended first slice)
 
-- [ ] **1. Require-attendee-name control** — Toggle in Create Sheet + Edit Sheet (reuse `required_fields`; names togglable like other fields)
-- [ ] **2. Enabled behavior** — When names in `required_fields`, keep current required first/last UX on Attendance page
-- [ ] **3. Disabled behavior** — When names absent from `required_fields`, hide name inputs; allow submit without names
-- [ ] **4. Results & verify display** — Show **"Unnamed response"** when both names empty (Results table, verify match card)
-- [ ] **5. CSV export** — Empty name cells export cleanly (no `"undefined"`, no forced placeholder)
+- [x] **1. Require-attendee-name control** — Toggle in Create Sheet + Edit Sheet (reuse `required_fields`; names togglable like other fields)
+- [x] **2. Enabled behavior** — When names in `required_fields`, keep current required first/last UX on Attendance page
+- [x] **3. Disabled behavior** — When names absent from `required_fields`, hide name inputs; allow submit without names
+- [x] **4. Results & verify display** — Show **"Unnamed response"** when both names empty (Results table, verify match card)
+- [x] **5. CSV export** — Empty name cells export cleanly (no `"undefined"`, no forced placeholder)
 
 ---
 

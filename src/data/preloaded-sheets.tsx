@@ -10,8 +10,8 @@ export interface PreloadedSheetTemplate {
 }
 
 export const FIELD_OPTIONS = [
-  { id: 'first_name', label: 'First Name', required: true },
-  { id: 'last_name', label: 'Last Name', required: true },
+  { id: 'first_name', label: 'First Name', required: false },
+  { id: 'last_name', label: 'Last Name', required: false },
   { id: 'email', label: 'Email Address', required: false },
   { id: 'phone', label: 'Phone Number', required: false },
   { id: 'rank', label: 'Rank/Position', required: false },
