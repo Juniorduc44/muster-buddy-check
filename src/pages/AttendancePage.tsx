@@ -19,6 +19,7 @@ import {
 import type { Tables } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext'; // Import useAuth
 import { formatHashForDisplay } from '@/lib/hash-utils';
+
 import QRCode from 'qrcode';
 
 // NOTE:
@@ -286,9 +287,12 @@ export const AttendancePage = () => {
         }
         
         setSubmitted(true);
+        const thanks = formData.first_name?.trim();
         toast({
-          title: "Success!",
-          description: `Thank you ${formData.first_name}! Your attendance has been recorded.`,
+          title: 'Success!',
+          description: thanks
+            ? `Thank you ${thanks}! Your attendance has been recorded.`
+            : 'Thank you! Your attendance has been recorded.',
         });
       }
     } catch (err: any) {
@@ -610,9 +614,7 @@ export const AttendancePage = () => {
                 <div key={field} className="space-y-2">
                   <Label htmlFor={field} className="text-white">
                     {formatFieldLabel(field)}
-                    {(field === 'first_name' || field === 'last_name') && (
-                      <span className="text-red-400 ml-1">*</span>
-                    )}
+                    <span className="text-red-400 ml-1">*</span>
                   </Label>
                   <Input
                     id={field}
@@ -620,15 +622,24 @@ export const AttendancePage = () => {
                     value={formData[field] || ''}
                     onChange={(e) => handleInputChange(field, e.target.value)}
                     className="bg-gray-700 border-gray-600 text-white"
-                    required={field === 'first_name' || field === 'last_name'}
+                    required
                     placeholder={`Enter your ${formatFieldLabel(field).toLowerCase()}`}
                   />
                 </div>
               ))}
+
+              {sheet.required_fields.length === 0 && (
+                <p className="text-sm text-gray-400 text-center py-2">
+                  No information required — tap below to check in.
+                </p>
+              )}
               
               <Button
                 type="submit"
-                disabled={submitting || !formData.first_name || !formData.last_name}
+                disabled={
+                  submitting ||
+                  !sheet.required_fields.every((field) => String(formData[field] ?? '').trim() !== '')
+                }
                 className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold"
               >
                 {submitting ? 'Recording Attendance...' : 'Record My Attendance'}

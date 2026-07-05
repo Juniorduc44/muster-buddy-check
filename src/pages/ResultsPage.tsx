@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 import { formatHashForDisplay } from '@/lib/hash-utils';
+import { formatAttendeeName, formatAttendeeNameForCsv } from '@/lib/attendee-display';
 import { parseReceiptHash } from '@/lib/verify-receipt';
 import { QrScannerModal } from '@/components/QrScannerModal';
 
@@ -163,7 +164,7 @@ export const ResultsPage = () => {
     const headers = ['Name', ...sheet.required_fields.filter(f => f !== 'first_name' && f !== 'last_name'), 'Check-in Time', 'Receipt Code'];
     const csvData = records.map(record => {
       const row = [
-        `${record.first_name} ${record.last_name}`,
+        formatAttendeeNameForCsv(record.first_name, record.last_name),
         ...sheet.required_fields
           .filter(f => f !== 'first_name' && f !== 'last_name')
           .map(field => (record as any)[field] || ''),
@@ -306,7 +307,7 @@ export const ResultsPage = () => {
                       <h3 className="text-green-400 font-semibold">Valid receipt for this sheet</h3>
                     </div>
                     <p className="text-white font-medium">
-                      {verifyResult.record.first_name} {verifyResult.record.last_name}
+                      {formatAttendeeName(verifyResult.record.first_name, verifyResult.record.last_name)}
                     </p>
                     <p className="text-sm text-gray-300">
                       Checked in {formatDateTime(verifyResult.record.timestamp).date} at{' '}
@@ -376,7 +377,7 @@ export const ResultsPage = () => {
                       return (
                         <TableRow key={record.id} className="border-gray-700">
                           <TableCell className="text-white font-medium">
-                            {record.first_name} {record.last_name}
+                            {formatAttendeeName(record.first_name, record.last_name)}
                           </TableCell>
                           {sheet.required_fields
                             .filter(field => field !== 'first_name' && field !== 'last_name')
