@@ -169,7 +169,7 @@ export const Dashboard = () => {
                     setDeleteMode((d) => !d);
                     setSelectedSheetIds([]);
                   }
-                  className="${deleteMode ? 'bg-red-700 text-white' : ''} w-full sm:w-auto"
+                  className={deleteMode ? 'bg-red-700 text-white w-full sm:w-auto' : 'w-full sm:w-auto'}
                 >
                   {deleteMode ? 'Cancel Delete' : 'Delete Mode'}
                 </Button>
