@@ -41,7 +41,7 @@ Added `src/plugins/id/components/CreatorKeyPicker.tsx` so the sheet creator can 
 
 ## 2026-12-23 (later) — Creator key restricted to sheet creator only (ID-12 refinement)
 
-**Commit:** pending
+**Commit:** `546fc88` — pushed to `origin/main`, remote verified matching.
 
 Restricted the creator key create/upload option to the sheet creator only:
 - `IdEnrollmentPage.tsx`: uses `useAuth()` + `mustersheets.creator_id` to determine if the current user is the sheet creator. Only the creator sees the CreatorKeyPicker (generate / upload). Regular attendees and guests see an info message that encrypted backup requires the sheet creator to set up a key — they can still complete enrollment without it.
