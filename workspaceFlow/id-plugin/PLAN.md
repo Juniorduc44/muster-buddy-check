@@ -36,10 +36,20 @@ A self-contained plugin under src/plugins/id/ that adds identification to Muster
 - Private key backups use 2-of-3 threshold encryption: the attendee's private key is split via Shamir secret sharing into three shares. Each share is encrypted to one of three public keys — the attendee's device key, the creator's (provider) key, and the trusted third party's key. Any two shares reconstruct the private key; no single party can open it alone. Muster Sheets stores the three encrypted shares as ciphertext only.
 - Grok Build's controller private key is the single point of failure for session-hash blobs (still single-key there). Rotation and hardware isolation are mandatory before production.
 
+## Creator-Side Third-Party Selection (Sheet Creation)
+
+- Before a creator can accept any attendee private-key backups, they must pre-stage their choice of third-party key holder. This is a mandatory step with no skip.
+- The creator's own key is always one of the three threshold participants by default.
+- Third-party options presented as checkboxes (not toggles), because presets may be selected:
+  - Muster Sheets Key (preset): the platform's own public key, Mobile <juniorduc44@gmail.com>, key ID 14A98FD46796BA5F. Creator contacts the platform owner by phone or email to use this option.
+  - Custom Public Key: the creator pastes any trusted third party's public key (e.g., from a third-party company). Validated on entry.
+  - No Third Party: available but gated behind a mandatory warning overlay. The creator must check a confirmation box acknowledging: (1) only the creator can open the backup, (2) if the creator loses access and the client loses theirs, recovery is impossible, (3) only one signature is required, so compromising either the creator's key or the user's key grants full access to the backed-up private key.
+- Exactly one third-party choice is required to proceed. The creator cannot move forward without selecting Muster Sheets Key, a custom key, or explicitly accepting the no-third-party warning.
+
 ## Private Key Backup Option (Creation-Time)
 
 - Upon ID creation, the attendee is offered an optional backup of their private key.
-- If enabled, the private key is split into three Shamir shares and each share is encrypted under a different public key: attendee device, creator, and trusted third party.
+- If enabled, the private key is split into three Shamir shares and each share is encrypted under a different public key: attendee device, creator, and the creator-selected third party.
 - The three ciphertexts are stored by Muster Sheets. Any two parties cooperating can reconstruct the key; one party alone cannot.
 - This removes the single-creator trust problem: a compromised creator cannot unilaterally decrypt an attendee's backed-up key.
 - The option is off by default; the attendee must explicitly opt in at creation, with a plain-language warning about the three-party structure.
