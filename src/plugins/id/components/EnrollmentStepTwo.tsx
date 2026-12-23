@@ -1,5 +1,11 @@
 import { useState } from 'react';
 import { deriveFinalId, encodeQrPayload } from '../id-hash';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { AlertTriangle, User } from 'lucide-react';
 
 interface EnrollmentStepTwoProps {
   hashOne: string;
@@ -9,7 +15,7 @@ interface EnrollmentStepTwoProps {
   onBack: () => void;
 }
 
-export function EnrollmentStepTwo({ hashOne, sessionHash, username, onComplete, onBack}: EnrollmentStepTwoProps) {
+export function EnrollmentStepTwo({ hashOne, sessionHash, username, onComplete, onBack }: EnrollmentStepTwoProps) {
   const [birthday, setBirthday] = useState('');
   const [error, setError] = useState('');
   const [generating, setGenerating] = useState(false);
@@ -23,7 +29,6 @@ export function EnrollmentStepTwo({ hashOne, sessionHash, username, onComplete, 
       return;
     }
 
-    // Validate YYYY-MM-DD format
     const datePattern = /^\d{4}-\d{2}-\d{2}$/;
     if (!datePattern.test(birthday)) {
       setError('Enter birthday as YYYY-MM-DD.');
@@ -49,42 +54,60 @@ export function EnrollmentStepTwo({ hashOne, sessionHash, username, onComplete, 
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md mx-auto p-6 space-y-4">
-      <h2 className="text-xl font-semibold">Create Your ID — Step 2</h2>
-      <p className="text-sm text-gray-500">
-        Enter your exact birthday. This is the final parameter used to derive your ID hash.
-        Only the hash is stored — your birthday is never saved in cleartext.
-      </p>
+    <div className="min-h-screen bg-gray-900 py-10 px-4">
+      <Card className="max-w-md mx-auto bg-gray-800 border-gray-700 shadow-lg">
+        <CardHeader className="border-b border-gray-700">
+          <div className="flex items-center gap-2">
+            <User className="h-5 w-5 text-green-400" />
+            <CardTitle className="text-lg font-bold text-white">Create Your ID — Step 2</CardTitle>
+          </div>
+          <p className="text-sm text-gray-400 mt-2">
+            Enter your exact birthday. This is the final parameter used to derive your ID hash.
+            Only the hash is stored — your birthday is never saved in cleartext.
+          </p>
+        </CardHeader>
+        <CardContent className="p-6 space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="birthday" className="text-white flex items-center gap-1.5">
+                <User className="h-4 w-4" /> Exact Birthday
+              </Label>
+              <Input
+                id="birthday"
+                type="date"
+                value={birthday}
+                onChange={(e) => setBirthday(e.target.value)}
+                className="bg-gray-700 border-gray-600 text-white"
+                required
+              />
+            </div>
 
-      <div>
-        <label className="block text-sm font-medium">Exact Birthday</label>
-        <input
-          type="date"
-          value={birthday}
-          onChange={(e) => setBirthday(e.target.value)}
-          className="w-full border rounded px-3 py-2"
-          required
-        />
-      </div>
+            {error && (
+              <Alert variant="destructive" className="border-destructive/30 bg-red-900/10">
+                <AlertDescription className="text-red-400">{error}</AlertDescription>
+              </Alert>
+            )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
-
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-4 py-2 border rounded text-sm"
-        >
-          Back
-        </button>
-        <button
-          type="submit"
-          disabled={generating}
-          className="px-4 py-2 bg-blue-600 text-white rounded text-sm disabled:opacity-50"
-        >
-          {generating ? 'Generating...' : 'Generate My ID'}
-        </button>
-      </div>
-    </form>
+            <div className="pt-4 border-t border-gray-700 flex gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onBack}
+                className="border-gray-600 text-gray-300 hover:bg-gray-700"
+              >
+                Back
+              </Button>
+              <Button
+                type="submit"
+                disabled={generating}
+                className="bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {generating ? 'Generating...' : 'Generate My ID'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
