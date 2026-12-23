@@ -11,7 +11,7 @@ A self-contained plugin under src/plugins/id/ that adds identification to Muster
 - Feature flag defaults to off. Dead weight until deliberately enabled.
 - Every ID table prefixed id_.
 - No merge to main without explicit sign-off.
-- Designated crypto library: OpenPGP.js (browser-native, runs entirely client-side; OpenKeychain is Android-only and not usable in-browser).
+- Designated crypto library: OpenPGP.js (browser-native, runs entirely client-side; OpenKeychain is Android-only and not usable in-browser). Threshold encryption implemented via Shamir secret sharing of the private key, with each share encrypted to a separate public key.
 
 ## Enrollment Flow (Two-Step)
 
@@ -32,27 +32,28 @@ A self-contained plugin under src/plugins/id/ that adds identification to Muster
 - Grok Build holds a controller GPG keypair, simulating the sheet-initiator role. Controller public key: Mobile <juniorduc44@gmail.com>, key ID 14A98FD46796BA5F (ed25519 with cv25519 encryption subkey). Private key is never in the sandbox or the repo.
 - Attendee device keys: generated client-side via OpenPGP.js at enrollment. Private key exported as armored file for immediate download; optionally cached encrypted in IndexedDB behind a passphrase. After export, the key lives only on the device.
 - Provider keys: generated client-side via OpenPGP.js at sheet creation when the event provider enables the ID requirement. Private key downloaded immediately by the provider; public key written to the sheet record in Supabase for signature verification. Signing an approval unlocks the key locally (re-enter file or passphrase-protected IndexedDB copy) and produces a signature that travels with the approval. The server never holds any provider private key.
-- Session hash blobs are encrypted under both the controller public key and the relevant user/provider public key. Either key alone can decrypt (single-key recovery, not threshold).
-- Grok Build's controller private key is the single point of failure for all encrypted blobs. Rotation and hardware isolation are mandatory before production.
+- Trusted third-party key: an entrusted third party (for AVIGORA-style deployments) holds a third keypair. Its public key participates in threshold encryption of backed-up private keys.
+- Private key backups use 2-of-3 threshold encryption: the attendee's private key is split via Shamir secret sharing into three shares. Each share is encrypted to one of three public keys — the attendee's device key, the creator's (provider) key, and the trusted third party's key. Any two shares reconstruct the private key; no single party can open it alone. Muster Sheets stores the three encrypted shares as ciphertext only.
+- Grok Build's controller private key is the single point of failure for session-hash blobs (still single-key there). Rotation and hardware isolation are mandatory before production.
 
 ## Private Key Backup Option (Creation-Time)
 
 - Upon ID creation, the attendee is offered an optional backup of their private key.
-- If enabled, the private key is encrypted under two public keys: the attendee's own device public key and the sheet creator's (provider) public key.
-- The ciphertext is stored by Muster Sheets. Either party can decrypt independently on their own device.
-- This gives the creator a recovery path for attendees who lose their private key file, without the server ever holding plaintext keys.
-- The option is off by default; the attendee must explicitly opt in at creation.
+- If enabled, the private key is split into three Shamir shares and each share is encrypted under a different public key: attendee device, creator, and trusted third party.
+- The three ciphertexts are stored by Muster Sheets. Any two parties cooperating can reconstruct the key; one party alone cannot.
+- This removes the single-creator trust problem: a compromised creator cannot unilaterally decrypt an attendee's backed-up key.
+- The option is off by default; the attendee must explicitly opt in at creation, with a plain-language warning about the three-party structure.
 
 ## Recovery Flow
 
 1. User loses backup file.
-2. User requests re-encrypted session hash blob from Muster Sheets.
-3. Muster Sheets (via Grok Build controller key) or the user's device key decrypts it.
+2. User requests the encrypted session hash blob from Muster Sheets.
+3. Grok Build controller key or the user's device key decrypts it.
 4. User recovers access without re-enrolling.
-5. If private key backup was opted in, the creator can decrypt the backed-up private key on their device and restore it to the attendee.
+5. If private key backup was opted in, recovery requires two of the three key-holders (attendee device, creator, trusted third party) to cooperate in reconstructing the Shamir shares. No single party can restore the key alone.
 
 ## Open Decisions
 
-- Whether to upgrade from single-key to threshold decryption later.
-- Key rotation schedule for the controller key.
+- Key rotation schedule for the controller key and the trusted third-party key.
 - Whether the ID card (physical QR) encodes the final hash only or includes a scoped pseudonym.
+- Implementation library for Shamir sharing in-browser (candidate: a vetted JS implementation such as shamir-secret-sharing).
