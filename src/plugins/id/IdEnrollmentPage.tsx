@@ -20,7 +20,7 @@ interface StepOneData {
 }
 
 export default function IdEnrollmentPage() {
-  const [step, setStep] = useState<Step>('one);
+  const [step, setStep] = useState<Step>('one');
   const [stepOneData, setStepOneData] = useState<StepOneData | null>(null);
   const [finalId, setFinalId] = useState('');
   const [qrPayload, setQrPayload] = useState('');
@@ -34,10 +34,10 @@ export default function IdEnrollmentPage() {
       <EnrollmentStepOne
         onComplete={(data) => {
           setStepOneData(data);
-          setStep('two);
-        }
+          setStep('two');
+        }}
       />
-    };
+    );
   }
 
   if (step === 'two' && stepOneData) {
@@ -46,14 +46,14 @@ export default function IdEnrollmentPage() {
         hashOne={stepOneData.hashOne}
         sessionHash={stepOneData.sessionHash}
         username={stepOneData.username}
-        onBack={() => setStep('one)}
+        onBack={() => setStep('one')}
         onComplete={(id, qr) => {
           setFinalId(id);
           setQrPayload(qr);
-          setStep('complete);
-        }
+          setStep('complete');
+        }}
       />
-    };
+    );
   }
 
   if (step === 'complete' && stepOneData) {
@@ -64,13 +64,13 @@ export default function IdEnrollmentPage() {
         username={stepOneData.username}
         creatorPublicKey={creatorPublicKey}
         onDone={() => {
-          setStep('one);
+          setStep('one');
           setStepOneData(null);
           setFinalId('');
           setQrPayload('');
-        }
+        }}
       />
-    };
+    );
   }
 
   return null;

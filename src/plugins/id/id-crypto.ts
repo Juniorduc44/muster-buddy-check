@@ -12,7 +12,7 @@ export async function generateKeyPair(username: string): Promise<{
   publicKey: string;
 }> {
   const { privateKey, publicKey } = await openpgp.generateKey({
-    type: 'eddsa', // ed25519
+    type: 'ecc', // ed25519
     curve: 'ed25519', // with cv25519 encryption subkey
     userIDs: [{ name: username, email: `${username}@id.mustersheets.local` }],
     format: 'armored'
@@ -99,8 +99,8 @@ export async function decryptPrivateKeyBackup(
   for (const field of ['forAttendee', 'forCreator']) {
     if (!backup[field]) continue;
     try {
-      const msg = await openpgp.readMessage({ armored: backup[field] });
-      const { data } = await openpgp decrypt({ message: msg, decryptionKeys: privKey });
+      const msg = await openpgp.readMessage({ armoredMessage: backup[field] });
+      const { data } = await openpgp.decrypt({ message: msg, decryptionKeys: privKey });
       return data as string;
     } catch {
       // try next field

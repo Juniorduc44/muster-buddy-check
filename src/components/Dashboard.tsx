@@ -30,7 +30,7 @@ export const Dashboard = () => {
   const fetchSheets = async () => {
     if (isGuest) {
       // For guest users, check if they have a sheet in localStorage
-      const guestSheetId = localStorage.getItem('guest_sheet_id);
+      const guestSheetId = localStorage.getItem('guest_sheet_id');
       if (guestSheetId) {
         try {
           const { data, error } = await supabase
@@ -168,7 +168,7 @@ export const Dashboard = () => {
                   onClick={() => {
                     setDeleteMode((d) => !d);
                     setSelectedSheetIds([]);
-                  }
+                  }}
                   className={deleteMode ? 'bg-red-700 text-white w-full sm:w-auto' : 'w-full sm:w-auto'}
                 >
                   {deleteMode ? 'Cancel Delete' : 'Delete Mode'}

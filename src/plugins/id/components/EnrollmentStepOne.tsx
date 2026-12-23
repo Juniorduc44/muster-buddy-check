@@ -18,11 +18,11 @@ export function EnrollmentStepOne({ onComplete}: EnrollmentStepOneProps) {
   const [age, setAge] = useState('');
   const [username, setUsername] = useState('');
   const [error, setError] = useState('');
-  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle);
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
 
   const handleUsernameBlur = async () => {
     if (!username) return;
-    setUsernameStatus('checking);
+    setUsernameStatus('checking');
     // TODO: check uniqueness against id_users table via Supabase
     setUsernameStatus('available'); // placeholder until wired
   };
@@ -59,7 +59,7 @@ export function EnrollmentStepOne({ onComplete}: EnrollmentStepOneProps) {
     );
     const blob = new Blob([backup], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a);
+    const a = document.createElement('a');
     a.href = url;
     a.download = `id-backup-${username || 'draft'}.json`;
     a.click();

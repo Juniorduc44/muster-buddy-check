@@ -36,7 +36,7 @@ export function EnrollmentComplete({ finalId, qrPayload, username, creatorPublic
   const downloadPrivateKey = () => {
     const blob = new Blob([privateKeyArmored], { type: 'application/pgp-keys' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a);
+    const a = document.createElement('a');
     a.href = url;
     a.download = `id-private-key-${username}.asc`;
     a.click();
@@ -49,7 +49,7 @@ export function EnrollmentComplete({ finalId, qrPayload, username, creatorPublic
       const encrypted = await encryptPrivateKeyBackup(privateKeyArmored, publicKeyArmored, creatorPublicKey);
       const blob = new Blob([encrypted], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a);
+      const a = document.createElement('a');
       a.href = url;
       a.download = `id-key-backup-encrypted-${username}.json`;
       a.click();

@@ -38,7 +38,7 @@ export function IdCompletionScreen({ finalId, qrPayload, username, onEnrollAnoth
     );
     const blob = new Blob([card], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a);
+    const a = document.createElement('a');
     a.href = url;
     a.download = `muster-id-${username}.json`;
     a.click();
