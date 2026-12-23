@@ -129,6 +129,85 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      },
+      id_sheets: {
+        Row: {
+          id: string
+          sheet_id: string
+          creator_public_key: string
+          third_party_mode: string
+          third_party_public_key: string | null
+          feature_enabled: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          sheet_id: string
+          creator_public_key: string
+          third_party_mode?: string
+          third_party_public_key?: string | null
+          feature_enabled?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          sheet_id?: string
+          creator_public_key?: string
+          third_party_mode?: string
+          third_party_public_key?: string | null
+          feature_enabled?: boolean
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "id_sheets_sheet_id_fkey"
+            columns: ["sheet_id"]
+            isOneToOne: false
+            referencedRelation: "sheets"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      id_users: {
+        Row: {
+          id: string
+          sheet_id: string
+          username: string
+          final_id_hash: string
+          hash_one: string
+          public_key: string | null
+          encrypted_key_backup: string | null
+          enrolled_at: string
+        }
+        Insert: {
+          id?: string
+          sheet_id: string
+          username: string
+          final_id_hash: string
+          hash_one: string
+          public_key?: string | null
+          encrypted_key_backup?: string | null
+          enrolled_at?: string
+        }
+        Update: {
+          id?: string
+          sheet_id?: string
+          username?: string
+          final_id_hash?: string
+          hash_one?: string
+          public_key?: string | null
+          encrypted_key_backup?: string | null
+          enrolled_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "id_users_sheet_id_fkey"
+            columns: ["sheet_id"]
+            isOneToOne: false
+            referencedRelation: "id_sheets"
+            referencedColumns: ["sheet_id"]
+          }
+        ]
       }
     }
     Views: {

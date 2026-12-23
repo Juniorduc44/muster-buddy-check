@@ -26,8 +26,9 @@ export default function IdEnrollmentPage() {
   const [qrPayload, setQrPayload] = useState('');
 
   // Creator public key would come from the sheet record in production.
-  // Placeholder until sheet context is wired.
-  const creatorPublicKey = '';
+  // Read from env until per-sheet context is wired to the /id route.
+  const creatorPublicKey = import.meta.env.VITE_ID_CREATOR_PUBLIC_KEY || '';
+  const platformPublicKey = import.meta.env.VITE_ID_PLATFORM_PUBLIC_KEY || '';
 
   if (step === 'one') {
     return (
@@ -62,7 +63,9 @@ export default function IdEnrollmentPage() {
         finalId={finalId}
         qrPayload={qrPayload}
         username={stepOneData.username}
+        hashOne={stepOneData.hashOne}
         creatorPublicKey={creatorPublicKey}
+        platformPublicKey={platformPublicKey}
         onDone={() => {
           setStep('one');
           setStepOneData(null);

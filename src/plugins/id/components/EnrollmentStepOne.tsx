@@ -19,6 +19,7 @@ export function EnrollmentStepOne({ onComplete}: EnrollmentStepOneProps) {
   const [username, setUsername] = useState('');
   const [error, setError] = useState('');
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
+  const [backupConfirmed, setBackupConfirmed] = useState(false);
 
   const handleUsernameBlur = async () => {
     if (!username) return;
@@ -125,7 +126,12 @@ export function EnrollmentStepOne({ onComplete}: EnrollmentStepOneProps) {
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="flex gap-3">
+      <div className="border rounded p-4 bg-amber-50">
+        <p className="text-sm font-medium mb-1">Download Your Enrollment Backup (Required)</p>
+        <p className="text-xs text-gray-700 mb-3">
+          This file contains your raw enrollment details. Download and keep it safe — it is your
+          only copy and is required before you can continue to Step 2.
+        </p>
         <button
           type="button"
           onClick={downloadBackup}
@@ -133,9 +139,25 @@ export function EnrollmentStepOne({ onComplete}: EnrollmentStepOneProps) {
         >
           Download Backup File
         </button>
+        <label className="flex items-start gap-2 text-sm mt-3">
+          <input
+            type="checkbox"
+            checked={backupConfirmed}
+            onChange={(e) => setBackupConfirmed(e.target.checked)}
+            className="mt-1"
+          />
+          <span className="text-sm">
+            I have downloaded and saved my enrollment backup. I understand it is my only copy
+            and I must keep it safe.
+          </span>
+        </label>
+      </div>
+
+      <div className="flex gap-3">
         <button
           type="submit"
-          className="px-4 py-2 bg-blue-600 text-white rounded text-sm"
+          disabled={!backupConfirmed}
+          className="px-4 py-2 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed bg-blue-600 text-white"
         >
           Continue to Step 2
         </button>
