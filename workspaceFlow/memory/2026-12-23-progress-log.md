@@ -18,7 +18,26 @@ All prior logic preserved unchanged (mandatory step-1 backup, mandatory private-
 
 Verification:
 - `tsc --noEmit`: clean, no output.
-- `npm run build`: passes (1912 modules transformed; chunk-size warnings only).
+- `npm run build`: passes (1913 modules transformed; chunk-size warnings only).
+
+## 2026-12-23 (later) — Muster Sheets platform public key wired
+
+**Commit:** `5ad7c57` — pushed to `origin/main`, remote verified matching.
+
+- `.env.example`: `VITE_ID_PLATFORM_PUBLIC_KEY` set to the Muster Sheets platform public key, with Ubuntu keyserver ID `30bd353d4ae68f4646c91e0014a98fd46796ba5f` noted.
+- `.env` (local, gitignored): same key for dev.
+- `VITE_ID_CREATOR_PUBLIC_KEY` remains a placeholder awaiting the creator's key.
+
+## 2026-12-23 (later) — Creator key choice: generate new or upload (ID-12)
+
+**Commit:** pending
+
+Added `src/plugins/id/components/CreatorKeyPicker.tsx` so the sheet creator can choose a creator key when none is loaded:
+- **Generate New Key**: creates an ed25519 OpenPGP keypair client-side, downloads the private key `.asc` for the creator to keep, stores the public key in per-sheet `localStorage` (`id_creator_public_key_<guest_sheet_id>`).
+- **Upload Key**: file input accepting `.asc/.pgp/.txt`, validated with `openpgp.readKey` before storing.
+- **Change key**: removes the stored key and clears the choice.
+- Key choice is scoped per sheet via `guest_sheet_id`; falls back to `VITE_ID_CREATOR_PUBLIC_KEY` env var when nothing stored.
+- Wired into `IdEnrollmentPage.tsx`: the picker renders at the completion step when no creator key is configured, replacing the previous static "Configuration missing" alert. Once a key is resolved, `EnrollmentComplete` receives it and the 3-key 2-of-3 Shamir encrypted backup flow is enabled.
 
 ## 2026-12-23 (later) — Checkbox + username uniqueness fixes
 
@@ -52,8 +71,8 @@ Checklist status (`2026-07-05-feature-checklist-active.md` Phase 0):
 - [x] ID-9 Build verification — passes
 - [x] ID-10 Commit + push ID changes — `00d17fa`, `55ccbc2`
 - [ ] ID-11 Supabase RLS attendee INSERT on `id_users` — pending
-- [ ] ID-12 Per-sheet third-party key picker — pending (PLAN.md long-term)
+- [x] ID-12 Per-sheet third-party key picker — creator key generate/upload choice implemented; key stored per-sheet in localStorage, env var as fallback
 
-Next up when work resumes: ID-11 (attendee INSERT RLS policy on `id_users`), then ID-12 if needed.
+Next up when work resumes: ID-11 (attendee INSERT RLS policy on `id_users`).
 
 ---
