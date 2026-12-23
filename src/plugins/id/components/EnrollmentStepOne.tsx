@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { generateSessionHash, deriveHashOne } from './id-hash';
+import { generateSessionHash, deriveHashOne } from '../id-hash';
 
 interface EnrollmentStepOneProps {
   onComplete: (data: {
@@ -27,7 +27,7 @@ export function EnrollmentStepOne({ onComplete}: EnrollmentStepOneProps) {
     setUsernameStatus('available'); // placeholder until wired
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -46,7 +46,7 @@ export function EnrollmentStepOne({ onComplete}: EnrollmentStepOneProps) {
     }
 
     const sessionHash = generateSessionHash();
-    const hashOne = deriveHashOne(firstName, lastName, ageNum, username, sessionHash);
+    const hashOne = await deriveHashOne(firstName, lastName, ageNum, username, sessionHash);
 
     onComplete({ firstName, lastName, age: ageNum, username, sessionHash, hashOne });
   };
