@@ -35,12 +35,21 @@ A self-contained plugin under src/plugins/id/ that adds identification to Muster
 - Session hash blobs are encrypted under both the controller public key and the relevant user/provider public key. Either key alone can decrypt (single-key recovery, not threshold).
 - Grok Build's controller private key is the single point of failure for all encrypted blobs. Rotation and hardware isolation are mandatory before production.
 
+## Private Key Backup Option (Creation-Time)
+
+- Upon ID creation, the attendee is offered an optional backup of their private key.
+- If enabled, the private key is encrypted under two public keys: the attendee's own device public key and the sheet creator's (provider) public key.
+- The ciphertext is stored by Muster Sheets. Either party can decrypt independently on their own device.
+- This gives the creator a recovery path for attendees who lose their private key file, without the server ever holding plaintext keys.
+- The option is off by default; the attendee must explicitly opt in at creation.
+
 ## Recovery Flow
 
 1. User loses backup file.
 2. User requests re-encrypted session hash blob from Muster Sheets.
 3. Muster Sheets (via Grok Build controller key) or the user's device key decrypts it.
 4. User recovers access without re-enrolling.
+5. If private key backup was opted in, the creator can decrypt the backed-up private key on their device and restore it to the attendee.
 
 ## Open Decisions
 
