@@ -16,5 +16,5 @@ This folder is the **workflow memory** for Muster Buddy Check, built on the thre
 - `guides/` — the Foundation course PDFs this workflow is built from.
 
 ## Operating rules
-- **Main stays clean:** everything here + root `CLAUDE.md` lives on the `claude` branch and is never merged to `main`. Only app code ships to main (procedure in `ops/CONTEXT.md`).
+- **Main stays clean:** everything here + root `CLAUDE.md` lives on the **active working branch** and is never merged to `main`. Only app code ships to main (procedure in `ops/CONTEXT.md`).
 - **Keep it small & current:** `CLAUDE.md` ≤ one screen; each `CONTEXT.md` ≤ one page, 80% about the work; update the `Last updated:` line when you edit one. Grow the library from real tasks, don't bulk-build.

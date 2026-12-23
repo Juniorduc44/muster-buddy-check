@@ -12,6 +12,7 @@
 | DB, RLS, auth, edge functions, hashing | `workspaceFlow/data-security/CONTEXT.md` | `supabase/`, `*.sql`, `scripts/`, `src/integrations/`, `src/lib/hash-utils.ts` | `knowledge/supabase/` |
 | Build, deploy, CI, env vars | `workspaceFlow/ops/CONTEXT.md` | `vite.config.ts`, `deploy.sh`, `.github/`, `package.json` | `knowledge/vite/` |
 | Recall or add documentation | `workspaceFlow/knowledge/INDEX.md` | `workspaceFlow/knowledge/` | — |
+| Workflow docs — plan, standards, checklist, progress log | `workspaceFlow/id-plugin/PLAN.md`, `workspaceFlow/STANDARDS.md`, `workspaceFlow/memory/2026-07-05-feature-checklist-active.md`, `workspaceFlow/memory/2026-12-23-progress-log.md` | — | — |
 
 ## Rules
 - **Memory before web.** Check `workspaceFlow/knowledge/INDEX.md` before searching the internet. If a needed doc is missing, fetch it from the official source, save it under `knowledge/<tech>/`, and add a line to `INDEX.md`. Local + GitHub are the memory — don't re-search what's already cached.

@@ -4,7 +4,7 @@
 
 Every time any documentation, plan, spec, todo, roadmap, or code file is created or updated in the workspaceFlow system, it MUST be committed and pushed to the active working branch immediately. No exceptions.
 
-- Sandbox wipes and resets are expected. The grok branch on GitHub is the single source of truth.
+- Sandbox wipes and resets are expected. The active working branch on GitHub is the single source of truth.
 - Never leave work only in the sandbox working tree.
 - If a push fails, retry immediately. If it still fails, flag it to the user before continuing other work.
 - The CLAUDE.md map, CONTEXT rooms, PLAN, TODO, ROADMAP, and this STANDARDS file are all covered by this rule.
