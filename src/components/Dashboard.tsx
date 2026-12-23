@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Plus, Users, Clock, QrCode, Info } from 'lucide-react';
+import { Plus, Users, Clock, QrCode, Info, Fingerprint } from 'lucide-react';
 import { CreateSheetModal } from './CreateSheetModal';
 import { MusterSheetCard } from './MusterSheetCard';
 import type { Tables } from '@/integrations/supabase/types';
@@ -15,6 +16,7 @@ type MusterSheet = Tables<'mustersheets'>;
 
 export const Dashboard = () => {
   const { user, isGuest, convertGuestToUser } = useAuth();
+  const navigate = useNavigate();
   const [sheets, setSheets] = useState<MusterSheet[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -28,7 +30,7 @@ export const Dashboard = () => {
   const fetchSheets = async () => {
     if (isGuest) {
       // For guest users, check if they have a sheet in localStorage
-      const guestSheetId = localStorage.getItem('guest_sheet_id');
+      const guestSheetId = localStorage.getItem('guest_sheet_id);
       if (guestSheetId) {
         try {
           const { data, error } = await supabase
@@ -153,14 +155,21 @@ export const Dashboard = () => {
                   Create New Sheet
                 </Button>
               )}
+              <Button
+                onClick={() => navigate('/id')}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white w-full sm:w-auto"
+              >
+                <Fingerprint className="h-5 w-5 mr-2" />
+                ID Enrollment
+              </Button>
               {sheets.length > 0 && (
                 <Button
                   variant={deleteMode ? 'destructive' : 'outline'}
                   onClick={() => {
                     setDeleteMode((d) => !d);
                     setSelectedSheetIds([]);
-                  }}
-                  className={`${deleteMode ? 'bg-red-700 text-white' : ''} w-full sm:w-auto`}
+                  }
+                  className={deleteMode ? 'bg-red-700 text-white w-full sm:w-auto' : 'w-full sm:w-auto'}
                 >
                   {deleteMode ? 'Cancel Delete' : 'Delete Mode'}
                 </Button>
