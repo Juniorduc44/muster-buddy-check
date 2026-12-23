@@ -11,7 +11,7 @@ Build, environment, deployment, CI, and branch hygiene.
 - `npm run lint` — ESLint (`eslint.config.js`).
 
 ## Environments / deploy targets
-- **GitHub Pages** (primary): `.github/workflows/main.yml` builds on push to `main` and deploys `dist/` via Pages. `homepage` in `package.json` + base path matter for asset URLs. Manual path: `npm run deploy` (gh-pages → `dist`). `predeploy` sets `VITE_GITHUB_PAGES=true`.
+- **GitHub Pages** (primary): `.github/workflows/main.yml` builds on push to `main` and deploys `dist/` via Pages. `homepage` in `package.json` + base path matter for asset URLs. Manual path: `npm run deploy` (gh-pages → `dist`). `predeploy` sets `VITE_GH_PAGES=true`.
 - **Netlify**: `public/_redirects` provides SPA fallback. See root `NETLIFY_AUTH_TROUBLESHOOTING.md`.
 - Two CI workflows exist (`main.yml`, `npm-deploy-pages.yml`) — they overlap; consolidate when touched.
 
@@ -28,7 +28,3 @@ When shipping a real app change to `main`:
 3. Confirm `git diff main claude -- workspaceFlow CLAUDE.md` shows the scaffolding only ever exists on `claude`.
 
 ## What good looks like
-`npm run build` passes before any push to main · secrets stay out of the repo and the client bundle · deploy artifact is `dist/` · `main` contains only app/web files.
-
-## Avoid
-Pushing `workspaceFlow/` or `CLAUDE.md` to `main` · committing `.env` or the service key · changing the Pages base path without re-testing asset URLs.
