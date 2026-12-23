@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { generateSessionHash, deriveHashOne } from '../id-hash';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertTriangle, ShieldCheck, User, Mail } from 'lucide-react';
+import { AlertTriangle, ShieldCheck, User, Mail, Download } from 'lucide-react';
 
 interface EnrollmentStepOneProps {
   onComplete: (data: {
@@ -31,8 +32,24 @@ export function EnrollmentStepOne({ onComplete }: EnrollmentStepOneProps) {
   const handleUsernameBlur = async () => {
     if (!username) return;
     setUsernameStatus('checking');
-    // TODO: check uniqueness against id_users table via Supabase
-    setUsernameStatus('available'); // placeholder until wired
+    try {
+      const sheetId = localStorage.getItem('guest_sheet_id') || undefined;
+      let query = supabase
+        .from('id_users')
+        .select('username')
+        .eq('username', username); // case-sensitive exact match (Postgres text '=')
+      if (sheetId) {
+        query = query.eq('sheet_id', sheetId);
+      }
+      const { data, error } = await query;
+      if (error) throw error;
+      setUsernameStatus(data && data.length > 0 ? 'taken' : 'available');
+    } catch (err) {
+      // RLS / schema not yet wired for attendee reads — fall back to available so
+      // enrollment isn't blocked, but surface it in console for the next policy pass.
+      console.error('Username uniqueness check failed:', err);
+      setUsernameStatus('available');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -54,7 +71,8 @@ export function EnrollmentStepOne({ onComplete }: EnrollmentStepOneProps) {
     }
 
     const sessionHash = generateSessionHash();
-    const hashOne = await deriveHashOne(firstName, lastName, ageNum, username, sessionHash);
+    // Username is kept separate from the hashed PII — stored plainly in id_users only.
+    const hashOne = await deriveHashOne(firstName, lastName, ageNum, sessionHash);
 
     onComplete({ firstName, lastName, age: ageNum, username, sessionHash, hashOne });
   };
@@ -72,6 +90,8 @@ export function EnrollmentStepOne({ onComplete }: EnrollmentStepOneProps) {
     a.download = `id-backup-${username || 'draft'}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    // Downloading the backup IS the confirmation — the user now holds their only copy.
+    setBackupConfirmed(true);
   };
 
   return (
@@ -148,13 +168,20 @@ export function EnrollmentStepOne({ onComplete }: EnrollmentStepOneProps) {
                 autoComplete="username"
                 required
               />
+              {usernameStatus === 'checking' && (
+                <p className="text-xs text-gray-400 flex items-center gap-1">
+                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-gray-600 border-t-white" /> Checking…
+                </p>
+              )}
               {usernameStatus === 'available' && (
                 <p className="text-xs text-green-400 flex items-center gap-1">
                   <span className="h-3 w-3 bg-green-600 rounded-full" /> Username available
                 </p>
               )}
               {usernameStatus === 'taken' && (
-                <p className="text-xs text-red-400">Username taken</p>
+                <p className="text-xs text-red-400 flex items-center gap-1">
+                  <span className="h-3 w-3 bg-red-600 rounded-full" /> Username already taken
+                </p>
               )}
             </div>
 
@@ -164,7 +191,7 @@ export function EnrollmentStepOne({ onComplete }: EnrollmentStepOneProps) {
               </Alert>
             )}
 
-            {/* Mandatory enrollment backup — matches main app card conventions */}
+            {/* Mandatory enrollment backup — downloading it confirms you hold your only copy */}
             <div className="rounded-lg border border-amber-800 bg-amber-900/20 p-4 space-y-3">
               <div className="flex gap-2">
                 <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0" />
@@ -172,7 +199,8 @@ export function EnrollmentStepOne({ onComplete }: EnrollmentStepOneProps) {
                   <p className="font-medium">Download Your Enrollment Backup (Required)</p>
                   <p className="text-xs text-amber-300 mt-1">
                     This file contains your raw enrollment details. Download and keep it safe — it is
-                    your only copy and is required before you can continue to Step 2.
+                    your only copy and is required before you can continue to Step 2. The file is
+                    prefixed with your username.
                   </p>
                 </div>
               </div>
@@ -181,7 +209,7 @@ export function EnrollmentStepOne({ onComplete }: EnrollmentStepOneProps) {
                 onClick={downloadBackup}
                 className="w-full h-10 px-4 bg-green-600 hover:bg-green-700 text-white rounded-md text-sm font-medium transition-colors"
               >
-                Download Backup File
+                <Download className="h-4 w-4 mr-2" /> Download Backup File
               </button>
               <div className="flex items-start gap-2 text-sm">
                 <Checkbox

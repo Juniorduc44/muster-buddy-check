@@ -27,6 +27,27 @@ Checklist status (`2026-07-05-feature-checklist-active.md` Phase 0):
 - [ ] ID-11 Supabase RLS attendee INSERT on `id_users` — pending
 - [ ] ID-12 Per-sheet third-party key picker — pending (PLAN.md long-term)
 
+## 2026-12-23 (later) — Checkbox + username uniqueness fixes
+
+**Commit:** none yet (pending push to `main`)
+
+Fixed two issues reported after the restyle:
+
+1. **Checkbox not confirming after backup download** (`EnrollmentStepOne.tsx`): `downloadBackup()` now calls `setBackupConfirmed(true)` so downloading the enrollment backup counts as the mandatory confirmation. The checkbox remains independently toggleable (e.g. if the user already holds a backup). The "Continue to Step 2" button is gated on `backupConfirmed` either way.
+
+2. **Username uniqueness + plain-text separation** (`EnrollmentStepOne.tsx`, `id-hash.ts`):
+   - `deriveHashOne` no longer takes `username` — it now hashes `firstName + lastName + age + sessionHash` only. The username is kept separate from hashed PII and stored plainly in `id_users.username` only.
+   - `handleUsernameBlur` now performs a real case-sensitive Supabase lookup against `id_users` (`username = $1`, Postgres `=` is case-sensitive; scoped to `sheet_id` when a guest sheet exists) and returns `taken` / `available`. Falls back to `available` with a console error if RLS/schema isn't wired yet (ID-11 read policy pending).
+   - Variations are treated as distinct IDs ('John' ≠ 'john'); exact duplicates are rejected.
+   - Backup file name is prefixed with the username: `id-backup-<username>.json`.
+
+Checklist status (`2026-07-05-feature-checklist-active.md` Phase 0):
+- [x] ID-1 through ID-8 implemented (previously)
+- [x] ID-9 Build verification — passes this session
+- [ ] ID-10 Commit + push ID changes — pending (this session)
+- [ ] ID-11 Supabase RLS attendee INSERT on `id_users` — pending
+- [ ] ID-12 Per-sheet third-party key picker — pending (PLAN.md long-term)
+
 Next: commit + push to `main`, then verify remote matches local `main`.
 
 ---

@@ -15,10 +15,9 @@ export async function deriveHashOne(
   firstName: string,
   lastName: string,
   age: number,
-  username: string,
   sessionHash: string
 ): Promise<string> {
-  const payload = JSON.stringify({ firstName, lastName, age, username, sessionHash });
+  const payload = JSON.stringify({ firstName, lastName, age, sessionHash });
   const encoded = new TextEncoder().encode(payload);
   const digest = await crypto.subtle.digest('SHA-256', encoded);
   return Array.from(new Uint8Array(digest))
