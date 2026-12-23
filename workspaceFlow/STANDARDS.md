@@ -55,3 +55,11 @@ Netlify access exists solely to read deployment status. No exceptions.
 - All code changes, commits, and pushes happen exclusively through GitHub.
 - Grok Connect access is always available as a redundant path to GitHub tools. If one access route is unavailable, the other must be used. Never claim tools are locked when Grok Connect provides an alternative.
 - Deploy status checks (success, failure, which commit is live) are the only Netlify operations permitted.
+
+## Rule 7: Full-File Percent-Sign Placeholder Scan
+
+Before pushing any HTML file, grep the ENTIRE file for every percent-sign placeholder in one single pass and encode them all simultaneously. Never fix one placeholder and miss another in the same file.
+
+- **Why this exists:** Cloudflare's Vite build chokes on literal percent characters in meta tag URLs (URI malformed error), while Netlify's pipeline substituted env placeholders before that parse step, so the issue never appeared there.
+- **Platform-conditional:** Encoding percent signs as percent-two-five is a Cloudflare-specific workaround. On Netlify or GitHub Pages, those placeholders may be substituted at build time, and encoding them would leave literal percent-two-five strings in the output URLs. Document which platform the encoding targets before applying it.
+- **Verification:** After encoding, re-read every modified line and confirm no raw percent signs remain unless intentionally part of a valid percent-encoding sequence.
