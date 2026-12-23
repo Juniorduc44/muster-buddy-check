@@ -12,6 +12,7 @@ A self-contained plugin under src/plugins/id/ that adds identification to Muster
 - Every ID table prefixed id_.
 - No merge to main without explicit sign-off.
 - Designated crypto library: OpenPGP.js (browser-native, runs entirely client-side; OpenKeychain is Android-only and not usable in-browser). Threshold encryption implemented via Shamir secret sharing of the private key, with each share encrypted to a separate public key.
+- Hash module is ID-primary: src/plugins/id/id-hash.ts owns SHA-256 generation, verification, and QR receipt encoding for the ID system. The existing attendance hash-utils.ts is a separate untouched system — not imported, not depended on. If cross-checking between attendance and ID receipts is ever needed, the ID path stands alone and the attendance path is the optional reference, never the foundation.
 
 ## Enrollment Flow (Two-Step)
 
@@ -41,7 +42,7 @@ A self-contained plugin under src/plugins/id/ that adds identification to Muster
 - Before a creator can accept any attendee private-key backups, they must pre-stage their choice of third-party key holder. This is a mandatory step with no skip.
 - The creator's own key is always one of the three threshold participants by default.
 - Third-party options presented as checkboxes (not toggles), because presets may be selected:
-  - Muster Sheets Key (preset): the platform's own public key, Mobile <juniorduc44@gmail.com>, key ID 14A98FD46796BA5F. Creator contacts the platform owner by phone or email to use this option.
+  - Muster Sheets Key (preset): the platform's own public key, Mobile <juniorduc44@gmail.com>, key ID 14A98FD46796BA5F. Creator contacts the platform owner by phone or email to use this option. Key fingerprint displayed at selection for out-of-band verification.
   - Custom Public Key: the creator pastes any trusted third party's public key (e.g., from a third-party company). Validated on entry.
   - No Third Party: available but gated behind a mandatory warning overlay. The creator must check a confirmation box acknowledging: (1) only the creator can open the backup, (2) if the creator loses access and the client loses theirs, recovery is impossible, (3) only one signature is required, so compromising either the creator's key or the user's key grants full access to the backed-up private key.
 - Exactly one third-party choice is required to proceed. The creator cannot move forward without selecting Muster Sheets Key, a custom key, or explicitly accepting the no-third-party warning.
