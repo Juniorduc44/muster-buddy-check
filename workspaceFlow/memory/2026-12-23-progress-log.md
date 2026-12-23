@@ -30,7 +30,7 @@ Verification:
 
 ## 2026-12-23 (later) — Creator key choice: generate new or upload (ID-12)
 
-**Commit:** pending
+**Commit:** `7e90f89` — pushed to `origin/main`, remote verified matching.
 
 Added `src/plugins/id/components/CreatorKeyPicker.tsx` so the sheet creator can choose a creator key when none is loaded:
 - **Generate New Key**: creates an ed25519 OpenPGP keypair client-side, downloads the private key `.asc` for the creator to keep, stores the public key in per-sheet `localStorage` (`id_creator_public_key_<guest_sheet_id>`).
@@ -38,6 +38,15 @@ Added `src/plugins/id/components/CreatorKeyPicker.tsx` so the sheet creator can 
 - **Change key**: removes the stored key and clears the choice.
 - Key choice is scoped per sheet via `guest_sheet_id`; falls back to `VITE_ID_CREATOR_PUBLIC_KEY` env var when nothing stored.
 - Wired into `IdEnrollmentPage.tsx`: the picker renders at the completion step when no creator key is configured, replacing the previous static "Configuration missing" alert. Once a key is resolved, `EnrollmentComplete` receives it and the 3-key 2-of-3 Shamir encrypted backup flow is enabled.
+
+## 2026-12-23 (later) — Creator key restricted to sheet creator only (ID-12 refinement)
+
+**Commit:** pending
+
+Restricted the creator key create/upload option to the sheet creator only:
+- `IdEnrollmentPage.tsx`: uses `useAuth()` + `mustersheets.creator_id` to determine if the current user is the sheet creator. Only the creator sees the CreatorKeyPicker (generate / upload). Regular attendees and guests see an info message that encrypted backup requires the sheet creator to set up a key — they can still complete enrollment without it.
+- `IdEnrollmentPage.tsx`: loads the canonical `creator_public_key` from `id_sheets` (DB source of truth), falling back to localStorage then `VITE_ID_CREATOR_PUBLIC_KEY` env var.
+- `EnrollmentComplete.tsx`: removed the static "Configuration missing" alert — key setup is now handled by the page-level picker/info card. The encrypted backup checkbox is simply disabled when no creator key is configured.
 
 ## 2026-12-23 (later) — Checkbox + username uniqueness fixes
 

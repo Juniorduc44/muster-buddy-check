@@ -202,15 +202,6 @@ export function EnrollmentComplete({ finalId, qrPayload, username, hashOne, crea
               recover it. The encrypted backup is stored by Muster Sheets on Supabase and can only
               be opened with 2 of the 3 keys.
             </p>
-            {!isConfigured && (
-              <Alert variant="destructive" className="border-destructive/30 bg-red-900/10">
-                <AlertDescription className="text-xs text-red-400">
-                  Configuration missing: set VITE_ID_CREATOR_PUBLIC_KEY and
-                  VITE_ID_PLATFORM_PUBLIC_KEY (armored OpenPGP public keys) to enable creator +
-                  platform encrypted backups.
-                </AlertDescription>
-              </Alert>
-            )}
             <div className="flex items-start gap-2 text-sm">
               <Checkbox
                 checked={backupOptIn}
