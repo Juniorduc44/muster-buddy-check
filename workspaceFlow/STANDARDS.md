@@ -45,3 +45,13 @@ Before any code file is committed and pushed, it MUST pass a syntax verification
 - **Config files:** netlify.toml, package.json, and any migration SQL must be validated for structural correctness before push. A config that overrides auto-detected build behavior requires explicit confirmation that the override matches the repo's existing build pipeline.
 - **Verification method:** At minimum, re-read the exact changed lines character-by-character after writing them and before pushing. If a parser or linter is available in the sandbox, run it.
 - **On failure:** Do not push. Fix first, then re-verify, then push. A broken build that reaches Netlify counts as a standards violation.
+
+## Rule 6: Netlify Is Read-Only
+
+Netlify access exists solely to read deployment status. No exceptions.
+
+- No AI agents, no AI programming, no AI anything on the Netlify side.
+- No build triggers, no config changes, no deploy commands initiated from Netlify tools.
+- All code changes, commits, and pushes happen exclusively through GitHub.
+- Grok Connect access is always available as a redundant path to GitHub tools. If one access route is unavailable, the other must be used. Never claim tools are locked when Grok Connect provides an alternative.
+- Deploy status checks (success, failure, which commit is live) are the only Netlify operations permitted.
