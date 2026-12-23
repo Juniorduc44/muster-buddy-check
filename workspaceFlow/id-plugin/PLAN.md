@@ -1,0 +1,48 @@
+# ID Plugin Plan
+
+## Concept
+
+A self-contained plugin under src/plugins/id/ that adds identification to Muster Sheets. Inspired by the AVIGORA zero-knowledge identity concept but built as its own system.
+
+## Architecture
+
+- Plugin folder: src/plugins/id/ with index, routes, placeholder page, read-only hash hook, constants, readme.
+- Read-only imports from shared Supabase client and auth context. No writes to existing source.
+- Feature flag defaults to off. Dead weight until deliberately enabled.
+- Every ID table prefixed id_.
+- No merge to main without explicit sign-off.
+
+## Enrollment Flow (Two-Step)
+
+### Step 1: Identity Capture
+- Fields: first name, last name, age, username (must be unique).
+- App generates a random session hash in the browser.
+- Hash one is derived from name + age + username + session hash.
+- User can download a backup file of the raw inputs (case-sensitive, includes any accidental capitals).
+- Session hash is never stored server-side. Treated as a private key equivalent.
+
+### Step 2: Final ID Generation
+- Inputs: hash one (from step 1), exact birthday (not just age), session hash.
+- Output: final ID hash, stored server-side as the only persistent identifier.
+- The session hash is the secret thread tying both steps. Losing the backup file means the ID is unrecoverable through re-derivation.
+
+## Key Management
+
+- Grok Build holds a controller GPG keypair, simulating the sheet-initiator role.
+- User's device holds its own keypair, generated client-side, encrypted at rest in IndexedDB behind a passphrase.
+- Session hash blobs are encrypted under both public keys. Either key alone can decrypt.
+- Signing and decryption happen locally via WebCrypto or OpenPGP.js. Private keys never leave the device or the controller environment.
+- Grok Build's controller private key is the single point of failure for all encrypted blobs. Rotation and hardware isolation are mandatory before production.
+
+## Recovery Flow
+
+1. User loses backup file.
+2. User requests re-encrypted session hash blob from Muster Sheets.
+3. Muster Sheets (via Grok Build controller key) or the user's device key decrypts it.
+4. User recovers access without re-enrolling.
+
+## Open Decisions
+
+- Whether to upgrade from single-key to threshold decryption later.
+- Key rotation schedule for the controller key.
+- Whether the ID card (physical QR) encodes the final hash only or includes a scoped pseudonym.
