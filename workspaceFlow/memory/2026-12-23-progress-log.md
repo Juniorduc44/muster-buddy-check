@@ -6,7 +6,7 @@ Append-only record of work completed on the ID plugin (enrollment & verification
 
 ## 2026-12-23 — ID enrollment restyled to match main app
 
-**Commit:** none yet (pending push to `main`)
+**Commit:** `00d17fa` — pushed to `origin/main`, remote verified matching.
 
 Restyled all four ID enrollment files to match the main app's color scheme and GUI:
 - `src/plugins/id/components/EnrollmentStepOne.tsx` — `bg-gray-800`/`border-gray-700` dark card on `bg-gray-900` page, `text-white` labels, `bg-gray-700`/`border-gray-600` shadcn `Input`s, green-600 primary button, shadcn `Checkbox` for mandatory backup confirmation, `Alert` for errors, lucide icons.
@@ -20,16 +20,9 @@ Verification:
 - `tsc --noEmit`: clean, no output.
 - `npm run build`: passes (1912 modules transformed; chunk-size warnings only).
 
-Checklist status (`2026-07-05-feature-checklist-active.md` Phase 0):
-- [x] ID-1 through ID-8 implemented (previously)
-- [x] ID-9 Build verification — passes this session
-- [ ] ID-10 Commit + push ID changes — pending (this session)
-- [ ] ID-11 Supabase RLS attendee INSERT on `id_users` — pending
-- [ ] ID-12 Per-sheet third-party key picker — pending (PLAN.md long-term)
-
 ## 2026-12-23 (later) — Checkbox + username uniqueness fixes
 
-**Commit:** none yet (pending push to `main`)
+**Commit:** `55ccbc2` — pushed to `origin/main`, remote verified matching.
 
 Fixed two issues reported after the restyle:
 
@@ -41,13 +34,26 @@ Fixed two issues reported after the restyle:
    - Variations are treated as distinct IDs ('John' ≠ 'john'); exact duplicates are rejected.
    - Backup file name is prefixed with the username: `id-backup-<username>.json`.
 
+## 2026-12-23 (later) — Workflow docs wired into CLAUDE.md entry point
+
+**Commit:** `3631d86` — pushed to `origin/main`, remote verified matching. Working tree clean.
+
+- `CLAUDE.md` routing table now lists the workflow files so they're discoverable from the entry point read every task:
+  - `workspaceFlow/id-plugin/PLAN.md` — ID plugin plan
+  - `workspaceFlow/STANDARDS.md` — standards/rules
+  - `workspaceFlow/memory/2026-07-05-feature-checklist-active.md` — active feature checklist
+  - `workspaceFlow/memory/2026-12-23-progress-log.md` — this progress log
+- `STANDARDS.md`: replaced stale "grok branch" with "active working branch."
+- `README.md`: replaced stale "`claude` branch" with "active working branch."
+- Swept repo for `grok branch`/`claude branch` — none remain.
+
 Checklist status (`2026-07-05-feature-checklist-active.md` Phase 0):
-- [x] ID-1 through ID-8 implemented (previously)
-- [x] ID-9 Build verification — passes this session
-- [ ] ID-10 Commit + push ID changes — pending (this session)
+- [x] ID-1 through ID-8 implemented
+- [x] ID-9 Build verification — passes
+- [x] ID-10 Commit + push ID changes — `00d17fa`, `55ccbc2`
 - [ ] ID-11 Supabase RLS attendee INSERT on `id_users` — pending
 - [ ] ID-12 Per-sheet third-party key picker — pending (PLAN.md long-term)
 
-Next: commit + push to `main`, then verify remote matches local `main`.
+Next up when work resumes: ID-11 (attendee INSERT RLS policy on `id_users`), then ID-12 if needed.
 
 ---
