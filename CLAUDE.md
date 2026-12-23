@@ -25,4 +25,17 @@
 - Decision notes `workspaceFlow/memory/YYYY-MM-DD-title.md`
 - Cached docs `workspaceFlow/knowledge/<tech>/<topic>.md`
 
-_Last updated: 2026-06-20_
+## Absolute Behavioral Rules (merged from WORKFLOW.md)
+
+1. **Never claim an action is done until the tool call returns success.** Narrating a commit, push, or file write before the tool responds is a violation. Only say "done" after the tool result confirms it.
+2. **If the user has already authorized a task, execute it immediately without asking for confirmation again.** Redundant permission checks waste the user's time. Authorization given once is authorization to complete.
+3. **When editing any file, scan the entire file for the same class of issue in one pass before pushing.** Fixing one instance and missing identical instances in the same file is a quality failure.
+4. **Platform-specific fixes must be documented with context explaining why they exist**, so future deployments on different platforms are not broken by them.
+5. **GitHub is the only place code changes happen.** Cloudflare and Netlify are read-only for deployment status. No AI agents, no build triggers, no config changes from those platforms. All programming is done through GitHub or Grok Bot.
+6. **Grok Connect is the redundant tool path.** If one connector is unavailable, immediately try the alternative before telling the user tools are locked. Tool access is always available through at least one path.
+7. **When the user asks for a script, deliver it in a clean copyable block with zero surrounding prose.**
+8. **After every push to main, verify the remote reflects the change by reading it back before reporting success.**
+9. **This file (CLAUDE.md) is the single entry point for AI behavior on this project.** Any AI assistant starting work on this repo reads this file first, alongside STANDARDS.md and MAIN_PROMPT.md.
+10. **Never repeat code content in responses.** Do not echo back file contents, code snippets, or script text that was already delivered or written to a file. State what changed and where; the file itself is the record.
+
+_Last updated: 2026-12-23_
