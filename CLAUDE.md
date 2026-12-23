@@ -15,7 +15,7 @@
 
 ## Rules
 - **Memory before web.** Check `workspaceFlow/knowledge/INDEX.md` before searching the internet. If a needed doc is missing, fetch it from the official source, save it under `knowledge/<tech>/`, and add a line to `INDEX.md`. Local + GitHub are the memory — don't re-search what's already cached.
-- **Main stays clean.** All of `workspaceFlow/` plus this `CLAUDE.md` are workflow memory. They live on the **`claude`** branch and are **never** merged to `main`. Only real app changes (`src/`, `supabase/`, `public/`, configs) go to main. See `workspaceFlow/ops/CONTEXT.md` for the merge procedure.
+- **Main stays clean.** All of `workspaceFlow/` plus this `CLAUDE.md` are workflow memory. They live on the **active working branch** (not `main`) and are **never** merged to `main` unless explicitly directed. Only real app changes (`src/`, `supabase/`, `public/`, configs) go to main. See `workspaceFlow/ops/CONTEXT.md` for the merge procedure.
 - Match the surrounding code style. Ask before creating files outside the routed work folder.
 - Keep this map to one screen. All detail lives in the workspace `CONTEXT.md` files.
 

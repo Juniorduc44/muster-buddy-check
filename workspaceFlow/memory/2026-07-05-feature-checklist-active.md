@@ -6,6 +6,29 @@ Reference plan: [`2026-07-05-sheet-customization-and-comparison-plan.md`](./2026
 
 ---
 
+## Phase 0 — ID Plugin: Enrollment & Verification 🔧 IN PROGRESS
+
+**Branch:** `claude-assistant-work` · **Status:** implemented, unstaged, awaiting commit + build verification
+
+- [x] **ID-1. Step-1 enrollment backup mandatory** — Download Backup File + confirmation checkbox gates "Continue to Step 2" (`EnrollmentStepOne.tsx`)
+- [x] **ID-2. Keypair generation at completion** — OpenPGP keypair generated client-side; public key derived, displayed, and downloadable (`EnrollmentComplete.tsx`)
+- [x] **ID-3. Private key download mandatory** — Download Private Key + confirmation checkbox gates "Done" (`EnrollmentComplete.tsx`)
+- [x] **ID-4. Encrypted backup opt-in with 3-key warning** — attendee key + creator key + Muster Sheets platform key; any 2 of 3 recover; plain-language warning (`EnrollmentComplete.tsx`)
+- [x] **ID-5. 2-of-3 Shamir threshold encryption** — uses existing `encryptPrivateKeyBackupThreshold` (`id-crypto.ts`)
+- [x] **ID-6. Supabase persistence attempted** — writes `id_users` (`encrypted_key_backup`, `public_key`, `final_id_hash`, `hash_one`) when sheet context exists
+- [x] **ID-7. Env var config** — `VITE_ID_CREATOR_PUBLIC_KEY`, `VITE_ID_PLATFORM_PUBLIC_KEY` documented in `.env.example`; read in `IdEnrollmentPage.tsx`
+- [x] **ID-8. Supabase types** — `id_sheets` and `id_users` added to `src/integrations/supabase/types.ts`
+- [ ] **ID-9. Build verification** — `npm run build` passes; `tsc --noEmit` clean
+- [ ] **ID-10. Commit + push ID changes** — stage and push `claude-assistant-work`
+- [ ] **ID-11. Supabase RLS for attendee INSERT on `id_users`** — migration currently grants creator-only write; attendee INSERT policy needed for server-side saves
+- [ ] **ID-12. Per-sheet third-party key picker** — PLAN.md long-term vision (Muster Sheets Key preset / Custom / None with warning) not yet wired; env vars used as interim
+
+**ID plugin notes**
+- Deviates from `PLAN.md` original design: mandatory step-1 backup and mandatory private-key download are per-user requirement overrides; third key defaults to platform key (env) rather than Grok Build controller key or creator-selected third party.
+- `creatorPublicKey` was a hardcoded `''` placeholder — now reads from `VITE_ID_CREATOR_PUBLIC_KEY`.
+
+---
+
 ## Phase 1 — Name mandate toggle ✅ SHIPPED
 
 **On `main`:** `87b10fc` · **Rollback tag:** `v4.3.0` (pre–Phase 1 checkpoint with working scanner + global verify)

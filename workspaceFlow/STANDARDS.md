@@ -2,7 +2,7 @@
 
 ## Rule 1: Auto-Commit and Push
 
-Every time any documentation, plan, spec, todo, roadmap, or code file is created or updated in the workspaceFlow system, it MUST be committed and pushed to the grok branch immediately. No exceptions.
+Every time any documentation, plan, spec, todo, roadmap, or code file is created or updated in the workspaceFlow system, it MUST be committed and pushed to the active working branch immediately. No exceptions.
 
 - Sandbox wipes and resets are expected. The grok branch on GitHub is the single source of truth.
 - Never leave work only in the sandbox working tree.
@@ -31,9 +31,9 @@ The ID plugin lives under src/plugins/id/ as a self-contained module.
 
 ## Rule 4: Branch Discipline
 
-- Netlify production builds from main. The grok branch is isolated from production.
-- All ID plugin work happens on grok only.
-- workspaceFlow files live on grok and are never merged to main unless explicitly directed.
+- Netlify production builds from main. The active working branch is isolated from production.
+- All ID plugin work happens on the active working branch only.
+- workspaceFlow files live on the active working branch and are never merged to main unless explicitly directed.
 
 ## Rule 5: Mandatory Syntax QA Gate
 
