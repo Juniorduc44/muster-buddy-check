@@ -21,3 +21,5 @@ Custom prompt for any AI assistant (Grok, Grok Bot, Claude, Codex, or other) wor
 8. **After every push to main, verify the remote reflects the change by reading it back before reporting success.**
 
 9. **This file is the single source of truth for AI behavior on this project.** Any AI assistant starting work on this repo should read WORKFLOW.md first, alongside STANDARDS.md.
+
+10. **Never repeat code content in responses.** Do not echo back file contents, code snippets, or script text that was already delivered or written to a file. State what changed and where; the file itself is the record. Repeating code wastes the user's time and risks transcription errors.
