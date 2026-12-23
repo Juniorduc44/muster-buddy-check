@@ -11,6 +11,7 @@ A self-contained plugin under src/plugins/id/ that adds identification to Muster
 - Feature flag defaults to off. Dead weight until deliberately enabled.
 - Every ID table prefixed id_.
 - No merge to main without explicit sign-off.
+- Designated crypto library: OpenPGP.js (browser-native, runs entirely client-side; OpenKeychain is Android-only and not usable in-browser).
 
 ## Enrollment Flow (Two-Step)
 
@@ -28,10 +29,10 @@ A self-contained plugin under src/plugins/id/ that adds identification to Muster
 
 ## Key Management
 
-- Grok Build holds a controller GPG keypair, simulating the sheet-initiator role.
-- User's device holds its own keypair, generated client-side, encrypted at rest in IndexedDB behind a passphrase.
-- Session hash blobs are encrypted under both public keys. Either key alone can decrypt.
-- Signing and decryption happen locally via WebCrypto or OpenPGP.js. Private keys never leave the device or the controller environment.
+- Grok Build holds a controller GPG keypair, simulating the sheet-initiator role. Controller public key: Mobile <juniorduc44@gmail.com>, key ID 14A98FD46796BA5F (ed25519 with cv25519 encryption subkey). Private key is never in the sandbox or the repo.
+- Attendee device keys: generated client-side via OpenPGP.js at enrollment. Private key exported as armored file for immediate download; optionally cached encrypted in IndexedDB behind a passphrase. After export, the key lives only on the device.
+- Provider keys: generated client-side via OpenPGP.js at sheet creation when the event provider enables the ID requirement. Private key downloaded immediately by the provider; public key written to the sheet record in Supabase for signature verification. Signing an approval unlocks the key locally (re-enter file or passphrase-protected IndexedDB copy) and produces a signature that travels with the approval. The server never holds any provider private key.
+- Session hash blobs are encrypted under both the controller public key and the relevant user/provider public key. Either key alone can decrypt (single-key recovery, not threshold).
 - Grok Build's controller private key is the single point of failure for all encrypted blobs. Rotation and hardware isolation are mandatory before production.
 
 ## Recovery Flow
