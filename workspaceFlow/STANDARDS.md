@@ -34,3 +34,14 @@ The ID plugin lives under src/plugins/id/ as a self-contained module.
 - Netlify production builds from main. The grok branch is isolated from production.
 - All ID plugin work happens on grok only.
 - workspaceFlow files live on grok and are never merged to main unless explicitly directed.
+
+## Rule 5: Mandatory Syntax QA Gate
+
+Before any code file is committed and pushed, it MUST pass a syntax verification step. No exceptions, no "I'll fix it after."
+
+- **TSX/TS files:** Verify every template literal, JSX expression, and string interpolation is syntactically valid. Specifically check that backticks and quotes are never mixed inside the same attribute or expression (e.g., a template literal nested inside double quotes). Run a mental or automated parse check on the exact lines touched.
+- **All code files:** Confirm import paths resolve to real files at the stated relative location (e.g., `../id-hash` from a component in a subfolder, not `./id-hash`).
+- **Async functions:** Any function that calls an async utility (WebCrypto, network, file I/O) must be called with await inside an async handler. Synchronous calls to async functions are a hard fail.
+- **Config files:** netlify.toml, package.json, and any migration SQL must be validated for structural correctness before push. A config that overrides auto-detected build behavior requires explicit confirmation that the override matches the repo's existing build pipeline.
+- **Verification method:** At minimum, re-read the exact changed lines character-by-character after writing them and before pushing. If a parser or linter is available in the sandbox, run it.
+- **On failure:** Do not push. Fix first, then re-verify, then push. A broken build that reaches Netlify counts as a standards violation.
