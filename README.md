@@ -2,6 +2,8 @@
 
 > **App name:** MusterSheets · **Repo:** muster-buddy-check · **Version:** 4.0.0
 
+> **⚠ Branch-isolated README (golden rule):** This `README.md` is modified **only** on the `blender_concepts` branch and describes concept work that is **not** part of the main app. It must **never** be merged into `main` or any other branch. When preparing a pull request from this branch, **exclude `README.md` from the changeset**. Branch READMEs stay isolated from `main` — this is the golden rule starting with `blender_concepts`.
+
 A lightweight, QR-based attendance app for events, formations, classes, and clubs. Organizers create a muster sheet; attendees scan a QR code or open a link and sign in — **no account required**. Each sign-in produces a tamper-evident receipt, and organizers see check-ins in real time.
 
 **Live:** [mustersheets.netlify.app](https://mustersheets.netlify.app) · [juniorduc44.github.io/muster-buddy-check](https://juniorduc44.github.io/muster-buddy-check)
@@ -19,6 +21,19 @@ Muster Buddy Check is **inspired by my time conducting musters in the U.S. Navy*
 It was built with **AI-accelerated development** — I directed the architecture and security decisions (Row Level Security model, environment-variable separation, Supabase auth, the proof-of-attendance receipt design) and used AI tooling to move fast on implementation.
 
 > Note on scope: this is a free-tier hosted web app, not an accredited or DoD-authorized system. It's designed for everyday attendance tracking, not for environments that require formal security accreditation.
+
+## About this branch (blender_concepts)
+
+`blender_concepts` is a concept/exploration branch, separate from the production `main` app. Work here is **not** intended for the live Muster Buddy Check deployment and is **not** reviewed as part of main-branch changes.
+
+### What was done
+
+- **`src/plugins/id/components/IdCard.tsx`** — a dark-theme ID card display component matching the main app's color scheme (`bg-gray-900` page, `bg-gray-800`/`border-gray-700` card, `text-white` labels, `bg-green-600 hover:bg-green-700` primary button, shadcn `Card`/`Button`/`Badge`, lucide-react `QRCode` icon). It renders the cardholder name, final ID hash, a QR code for verification, and Copy ID / Download Card actions.
+- Committed as `9a31d65` and pushed to `origin/blender_concepts`. `tsc --noEmit` passes clean.
+
+### Branch assets (images / models)
+
+No images, models, or Blender files have been created on this branch yet. When Blender-created images, models, or character assets are added, they belong here — place them under `docs/screenshots/` or `docs/models/` and reference them in this section. Assets created on this branch stay on this branch and are **not** promoted to `main`.
 
 ## Features
 
