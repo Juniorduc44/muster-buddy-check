@@ -34,6 +34,7 @@ The ID plugin lives under src/plugins/id/ as a self-contained module.
 - Netlify production builds from main. The active working branch is isolated from production.
 - All ID plugin work happens on the active working branch only.
 - workspaceFlow files live on the active working branch and are never merged to main unless explicitly directed.
+- **Concept branch rule (`blender_concepts`):** this branch carries no app source and deploys nothing. It exists only for concept exploration (3D models, renders, design work). Branch-specific files — including `README.md` and anything under `docs/` — must never be merged to `main` or any other branch.
 
 ## Rule 5: Mandatory Syntax QA Gate
 

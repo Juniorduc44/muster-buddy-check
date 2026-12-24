@@ -84,4 +84,14 @@ Checklist status (`2026-07-05-feature-checklist-active.md` Phase 0):
 
 Next up when work resumes: ID-11 (attendee INSERT RLS policy on `id_users`).
 
+## 2026-12-24 — blender_concepts branch cleaned to concept-only
+
+- Removed all main app deployment files from `blender_concepts`: `src/`, `supabase/`, `public/`, `scripts/`, build configs (`vite.config.ts`, `tsconfig*.json`, `eslint.config.js`, `postcss.config.js`, `tailwind.config.ts`, `components.json`), CI/deploy (`.github/`, `deploy.sh`, `wrangler.jsonc`), `.env.example`, `package*.json`, `index.html`, SQL migrations, test HTML, and misc docs (`AGENTS.md`, `CHANGELOG.md`, `MAIN_PROMPT.md`, `MUSTER_*.md`, `NETLIFY_AUTH_TROUBLESHOOTING.md`, `PROJECT_DOCUMENTATION_TEMPLATE.md`, `SUPABASE_SOP.md`).
+- Removed main app screenshots from `docs/screenshots/`; kept only `docs/screenshots/id_card_3d.png` (Blender 5.3 Cycles render of the 3D ID card concept) and `docs/models/id_card.blend` (CR80-dimension 3D ID card model).
+- Modified `workspaceFlow/README.md` and `workspaceFlow/STANDARDS.md` for concept-branch isolation (golden rule: branch README/assets never merged to `main`).
+- Modified root `CLAUDE.md` with branch note and "absent on this branch" markers in the routing table.
+- Root `README.md` already carries the branch-isolation golden-rule banner and About this branch section.
+- `workspaceFlow/memory/2026-12-23-progress-log.md` remains the definitive, branch-spanning progress log with timestamps and commit hashes.
+- Committed as `e76c03e` and pushed to `origin/blender_concepts` (this entry documents that cleanup).
+
 ---

@@ -2,15 +2,17 @@
 
 **MusterSheets / Muster Buddy Check** — a public, QR-based attendance web app. Attendees scan a QR code or open a link and sign in with no account; organizers create sheets, view results, and verify signed receipts. Live on GitHub Pages (`juniorduc44.github.io/muster-buddy-check`) and Netlify.
 
+> **Branch note:** `blender_concepts` is a concept/exploration branch. It carries no app source (`src/`), no Supabase schema (`supabase/`), no build configs, no CI/deploy pipelines, and no public assets (`public/`). Nothing deploys from here. App source and deployment live on `main`. This branch holds concept work (3D models, renders, design explorations) plus shared workflow memory.
+
 **Stack:** Vite · React 18 + TypeScript · React Router · TanStack Query · Tailwind + shadcn-ui (Radix) · Supabase (Postgres + RLS + Edge Functions) · `qrcode`. Path alias `@/` → `src/`. Dev server runs on port **8080**.
 
 ## Read this map first on every task, then route:
 
 | Task | Read context | Work in | Reference docs |
 |------|--------------|---------|----------------|
-| UI, components, pages, styling, routing | `workspaceFlow/frontend/CONTEXT.md` | `src/` | `knowledge/react/`, `knowledge/tailwind-shadcn/` |
-| DB, RLS, auth, edge functions, hashing | `workspaceFlow/data-security/CONTEXT.md` | `supabase/`, `*.sql`, `scripts/`, `src/integrations/`, `src/lib/hash-utils.ts` | `knowledge/supabase/` |
-| Build, deploy, CI, env vars | `workspaceFlow/ops/CONTEXT.md` | `vite.config.ts`, `deploy.sh`, `.github/`, `package.json` | `knowledge/vite/` |
+| UI, components, pages, styling, routing | `workspaceFlow/frontend/CONTEXT.md` | `src/` — **absent on this branch** | `knowledge/react/`, `knowledge/tailwind-shadcn/` |
+| DB, RLS, auth, edge functions, hashing | `workspaceFlow/data-security/CONTEXT.md` | `supabase/`, `*.sql`, `scripts/` — **absent on this branch** | `knowledge/supabase/` |
+| Build, deploy, CI, env vars | `workspaceFlow/ops/CONTEXT.md` | `vite.config.ts`, `deploy.sh`, `.github/`, `package.json` — **absent on this branch** | `knowledge/vite/` |
 | Recall or add documentation | `workspaceFlow/knowledge/INDEX.md` | `workspaceFlow/knowledge/` | — |
 | Workflow docs — plan, standards, checklist, progress log | `workspaceFlow/id-plugin/PLAN.md`, `workspaceFlow/STANDARDS.md`, `workspaceFlow/memory/2026-07-05-feature-checklist-active.md`, `workspaceFlow/memory/2026-12-23-progress-log.md` | — | — |
 

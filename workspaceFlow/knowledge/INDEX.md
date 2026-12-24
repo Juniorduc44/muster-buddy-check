@@ -20,5 +20,6 @@ Cached documentation so tasks don't burn tokens re-searching the web. **Check he
 - `tailwind-shadcn/` — Tailwind CSS v3, shadcn-ui, Radix
 - `supabase/` — supabase-js, RLS, Auth, Edge Functions
 - `vite/` — Vite 5, GitHub Pages deploy
+- `openrouter/` — OpenRouter model catalog (490 models, pricing, context, modality)
 
 > Scope rule (avoid over-building): cache the specific pages a task actually needs, not entire doc sites. Grow the library from real work.
